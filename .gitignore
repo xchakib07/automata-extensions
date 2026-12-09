@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.vscode/
+
+# Fichiers de cours sans rapport avec le projet
+td.py
+diagramme_demo.py
+
+# Images et PDF générés par les essais
+/test.png
+/automate.png
+/automate.pdf
+/abb.png
+
+# La vidéo ne va pas dans le dépôt directement (trop lourde)
+*.mp4
