@@ -110,7 +110,7 @@ class ResidualMixin:
         -------
         >>> from automata_extensions.regex import parse
         >>> parse("(a|b)*abb").to_nfa().nerode_index()
-        5
+        4
         """
         return len(self.nerode_classes())
 
