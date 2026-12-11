@@ -1,0 +1,1722 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>automata-extensions</title><style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt;
+       line-height: 1.4; color: #1a1a1a; max-width: 900px; margin: auto; }
+h1 { font-size: 26pt; margin: 0 0 6px; }
+h2 { font-size: 17pt; border-bottom: 2px solid #2b6cb0; padding-bottom: 3px;
+     margin-top: 28px; break-after: avoid; }
+h3 { font-size: 13.5pt; margin: 22px 0 4px; color: #1a365d;
+     break-after: avoid; }
+h4 { font-size: 11.5pt; margin: 16px 0 4px; font-family: Consolas, monospace;
+     color: #22543d; break-after: avoid; }
+h5 { font-size: 9.5pt; margin: 8px 0 2px; text-transform: uppercase;
+     letter-spacing: .04em; color: #4a5568; break-after: avoid; }
+.sig { font-weight: normal; color: #555; font-size: 9pt; margin-left: 4px; }
+.kind { font-family: "Segoe UI", Arial, sans-serif; font-size: 8pt;
+        font-weight: normal; background: #edf2f7; color: #4a5568;
+        border-radius: 8px; padding: 1px 7px; margin-left: 8px; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt;
+      white-space: pre-wrap; word-break: break-word; margin: 2px 0 6px;
+      padding: 6px 8px; border-radius: 4px; break-inside: avoid; }
+pre.code { background: #f4f6f8; border-left: 3px solid #2b6cb0; }
+pre.out { background: #fffdf2; border-left: 3px solid #d69e2e; }
+pre.doc { background: #fafafa; border-left: 3px solid #cbd5e0; }
+code { font-family: Consolas, monospace; font-size: 9pt; }
+.cover { text-align: center; padding: 80px 0 40px; break-after: page; }
+.cover .sub { font-size: 14pt; color: #4a5568; margin: 8px 0 24px; }
+.cover .meta { color: #4a5568; line-height: 1.8; }
+.toc { break-after: page; }
+.toc ul { list-style: none; padding-left: 0; margin: 0; }
+.toc li { margin: 2px 0; }
+.toc .methods { color: #555; font-size: 9pt; margin-left: 14px; }
+.toc a { color: #1a365d; text-decoration: none; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+td, th { border: 1px solid #cbd5e0; padding: 2px 6px; vertical-align: top; }
+th { background: #edf2f7; }
+.note { background: #ebf8ff; border-left: 3px solid #3182ce;
+        padding: 6px 10px; margin: 10px 0; }
+</style></head><body><div class="cover"><h1>automata-extensions</h1><div class="sub">Documentation des classes, méthodes et fonctions</div><div class="meta">GUERFI Ahmed Chakib<br>L2 Informatique, 11/12/2026<br>Python 3.14.7 · automata-lib 9.2.0<br>https://github.com/xchakib07/automata-extensions</div></div><div class="toc"><h2>Sommaire</h2><ul><li><a href="#sec-1"><b>1. Automates finis étendus</b></a></li><li style="margin-left:14px"><a href="#ExtendedFA">ExtendedFA</a></li><li style="margin-left:14px"><a href="#ExtendedDFA">ExtendedDFA</a></li><li style="margin-left:14px"><a href="#ExtendedNFA">ExtendedNFA</a></li><li style="margin-left:14px"><a href="#ExtendedGNFA">ExtendedGNFA</a></li><li><a href="#sec-2"><b>2. Parcours, accessibilité et graphe</b></a></li><li style="margin-left:14px"><a href="#AnalyseMixin">AnalyseMixin</a><div class="methods"><a href="#AnalyseMixin-bfs">bfs</a>, <a href="#AnalyseMixin-dfs-iterative">dfs_iterative</a>, <a href="#AnalyseMixin-dfs-recursive">dfs_recursive</a>, <a href="#AnalyseMixin-accessible-states">accessible_states</a>, <a href="#AnalyseMixin-is-accessible">is_accessible</a>, <a href="#AnalyseMixin-coaccessible-states">coaccessible_states</a>, <a href="#AnalyseMixin-is-coaccessible">is_coaccessible</a>, <a href="#AnalyseMixin-useful-states">useful_states</a>, <a href="#AnalyseMixin-is-trim">is_trim</a>, <a href="#AnalyseMixin-is-empty">is_empty</a>, <a href="#AnalyseMixin-reachable-from">reachable_from</a>, <a href="#AnalyseMixin-predecessors">predecessors</a>, <a href="#AnalyseMixin-has-cycle">has_cycle</a>, <a href="#AnalyseMixin-has-cycle-from">has_cycle_from</a></div></li><li style="margin-left:14px"><a href="#GrapheMixin">GrapheMixin</a><div class="methods"><a href="#GrapheMixin-strongly-connected-components">strongly_connected_components</a>, <a href="#GrapheMixin-is-finite">is_finite</a></div></li><li><a href="#sec-3"><b>3. Simulation, ε-transitions et déterminisation</b></a></li><li style="margin-left:14px"><a href="#SimulationMixin">SimulationMixin</a><div class="methods"><a href="#SimulationMixin-epsilon-closure">epsilon_closure</a>, <a href="#SimulationMixin-trace">trace</a>, <a href="#SimulationMixin-accepts">accepts</a>, <a href="#SimulationMixin-determinize">determinize</a>, <a href="#SimulationMixin-remove-epsilon">remove_epsilon</a></div></li><li><a href="#sec-4"><b>4. Transformations et propriétés du langage</b></a></li><li style="margin-left:14px"><a href="#ConversionMixin">ConversionMixin</a><div class="methods"><a href="#ConversionMixin-induced-subautomaton">induced_subautomaton</a>, <a href="#ConversionMixin-trim">trim</a>, <a href="#ConversionMixin-is-complete">is_complete</a>, <a href="#ConversionMixin-complete">complete</a>, <a href="#ConversionMixin-complement">complement</a>, <a href="#ConversionMixin-is-universal">is_universal</a>, <a href="#ConversionMixin-is-deterministic">is_deterministic</a>, <a href="#ConversionMixin-reverse">reverse</a></div></li><li style="margin-left:14px"><a href="#LangageMixin">LangageMixin</a><div class="methods"><a href="#LangageMixin-is-prefix-closed">is_prefix_closed</a>, <a href="#LangageMixin-largest-prefix-closed-sublanguage">largest_prefix_closed_sublanguage</a></div></li><li><a href="#sec-5"><b>5. Opérations et comparaison de langages</b></a></li><li style="margin-left:14px"><a href="#OperationsMixin">OperationsMixin</a><div class="methods"><a href="#OperationsMixin-language-union">language_union</a>, <a href="#OperationsMixin-language-intersection">language_intersection</a>, <a href="#OperationsMixin-language-difference">language_difference</a>, <a href="#OperationsMixin-concatenation">concatenation</a>, <a href="#OperationsMixin-star">star</a>, <a href="#OperationsMixin-quotient-left">quotient_left</a>, <a href="#OperationsMixin-quotient-right">quotient_right</a></div></li><li style="margin-left:14px"><a href="#RelationsMixin">RelationsMixin</a><div class="methods"><a href="#RelationsMixin-product">product</a>, <a href="#RelationsMixin-language-subset">language_subset</a>, <a href="#RelationsMixin-language-equals">language_equals</a>, <a href="#RelationsMixin-language-disjoint">language_disjoint</a>, <a href="#RelationsMixin-is-isomorphic">is_isomorphic</a></div></li><li><a href="#sec-6"><b>6. Minimisation et changements de représentation</b></a></li><li style="margin-left:14px"><a href="#MinimisationMixin">MinimisationMixin</a><div class="methods"><a href="#MinimisationMixin-distinguishable-pairs">distinguishable_pairs</a>, <a href="#MinimisationMixin-equivalence-classes">equivalence_classes</a>, <a href="#MinimisationMixin-is-minimal">is_minimal</a>, <a href="#MinimisationMixin-minimize">minimize</a></div></li><li style="margin-left:14px"><a href="#RepresentationMixin">RepresentationMixin</a><div class="methods"><a href="#RepresentationMixin-to-nfa">to_nfa</a>, <a href="#RepresentationMixin-to-dfa">to_dfa</a>, <a href="#RepresentationMixin-brzozowski-minimize">brzozowski_minimize</a></div></li><li><a href="#sec-7"><b>7. Expressions rationnelles</b></a></li><li style="margin-left:14px"><a href="#Regex">Regex</a><div class="methods"><a href="#Regex-nullable">nullable</a>, <a href="#Regex-derivative">derivative</a>, <a href="#Regex-symbols">symbols</a>, <a href="#Regex-parse">parse</a>, <a href="#Regex-derivative-word">derivative_word</a>, <a href="#Regex-matches">matches</a>, <a href="#Regex-to-nfa">to_nfa</a>, <a href="#Regex-to-dfa">to_dfa</a></div></li><li style="margin-left:14px"><a href="#Empty">Empty</a></li><li style="margin-left:14px"><a href="#Epsilon">Epsilon</a></li><li style="margin-left:14px"><a href="#Symbol">Symbol</a></li><li style="margin-left:14px"><a href="#Union">Union</a></li><li style="margin-left:14px"><a href="#Concat">Concat</a></li><li style="margin-left:14px"><a href="#Star">Star</a></li><li style="margin-left:14px"><a href="#parse">parse</a></li><li style="margin-left:14px"><a href="#make-union">make_union</a></li><li style="margin-left:14px"><a href="#make-concat">make_concat</a></li><li style="margin-left:14px"><a href="#make-star">make_star</a></li><li style="margin-left:14px"><a href="#regex-to-nfa">regex_to_nfa</a></li><li style="margin-left:14px"><a href="#regex-to-dfa">regex_to_dfa</a></li><li><a href="#sec-8"><b>8. De l'automate à l'expression rationnelle, équations</b></a></li><li style="margin-left:14px"><a href="#RationnelMixin">RationnelMixin</a><div class="methods"><a href="#RationnelMixin-eliminate-states">eliminate_states</a>, <a href="#RationnelMixin-to-regex">to_regex</a>, <a href="#RationnelMixin-to-regex-arden">to_regex_arden</a></div></li><li style="margin-left:14px"><a href="#EliminationStep">EliminationStep</a></li><li style="margin-left:14px"><a href="#arden">arden</a></li><li style="margin-left:14px"><a href="#SystemOfEquations">SystemOfEquations</a><div class="methods"><a href="#SystemOfEquations-variables">variables</a>, <a href="#SystemOfEquations-coefficient">coefficient</a>, <a href="#SystemOfEquations-constant">constant</a>, <a href="#SystemOfEquations-from-automaton">from_automaton</a>, <a href="#SystemOfEquations-solve">solve</a>, <a href="#SystemOfEquations-str">__str__</a></div></li><li><a href="#sec-9"><b>9. Grammaires et arbres de dérivation</b></a></li><li style="margin-left:14px"><a href="#GrammaireMixin">GrammaireMixin</a><div class="methods"><a href="#GrammaireMixin-to-grammar">to_grammar</a></div></li><li style="margin-left:14px"><a href="#RegularGrammar">RegularGrammar</a><div class="methods"><a href="#RegularGrammar-parse">parse</a>, <a href="#RegularGrammar-rules-of">rules_of</a>, <a href="#RegularGrammar-str">__str__</a>, <a href="#RegularGrammar-derivation-tree">derivation_tree</a>, <a href="#RegularGrammar-derivation">derivation</a>, <a href="#RegularGrammar-accepts">accepts</a>, <a href="#RegularGrammar-to-nfa">to_nfa</a>, <a href="#RegularGrammar-to-dfa">to_dfa</a></div></li><li style="margin-left:14px"><a href="#ParseTree">ParseTree</a><div class="methods"><a href="#ParseTree-is-leaf">is_leaf</a>, <a href="#ParseTree-word">word</a>, <a href="#ParseTree-depth">depth</a>, <a href="#ParseTree-size">size</a>, <a href="#ParseTree-to-text">to_text</a>, <a href="#ParseTree-to-dot">to_dot</a></div></li><li><a href="#sec-10"><b>10. Classes de Myhill-Nerode et automate résiduel</b></a></li><li style="margin-left:14px"><a href="#ResidualMixin">ResidualMixin</a><div class="methods"><a href="#ResidualMixin-nerode-classes">nerode_classes</a>, <a href="#ResidualMixin-nerode-index">nerode_index</a>, <a href="#ResidualMixin-nerode-class-of">nerode_class_of</a>, <a href="#ResidualMixin-nerode-equivalent">nerode_equivalent</a>, <a href="#ResidualMixin-residual-automaton">residual_automaton</a></div></li><li style="margin-left:14px"><a href="#NerodeClass">NerodeClass</a></li><li><a href="#sec-11"><b>11. Morphismes et monoïde syntaxique</b></a></li><li style="margin-left:14px"><a href="#AlgebreMixin">AlgebreMixin</a><div class="methods"><a href="#AlgebreMixin-is-morphism">is_morphism</a>, <a href="#AlgebreMixin-find-morphism">find_morphism</a>, <a href="#AlgebreMixin-quotient-automaton">quotient_automaton</a>, <a href="#AlgebreMixin-transition-monoid">transition_monoid</a>, <a href="#AlgebreMixin-syntactic-monoid">syntactic_monoid</a></div></li><li style="margin-left:14px"><a href="#SyntacticMonoid">SyntacticMonoid</a><div class="methods"><a href="#SyntacticMonoid-len">__len__</a>, <a href="#SyntacticMonoid-multiply">multiply</a>, <a href="#SyntacticMonoid-index-of">index_of</a>, <a href="#SyntacticMonoid-is-commutative">is_commutative</a>, <a href="#SyntacticMonoid-idempotents">idempotents</a>, <a href="#SyntacticMonoid-is-aperiodic">is_aperiodic</a>, <a href="#SyntacticMonoid-to-text">to_text</a></div></li><li style="margin-left:14px"><a href="#MonoidElement">MonoidElement</a></li><li><a href="#sec-12"><b>12. Visualisation</b></a></li><li style="margin-left:14px"><a href="#VisualisationMixin">VisualisationMixin</a><div class="methods"><a href="#VisualisationMixin-dot">dot</a>, <a href="#VisualisationMixin-svg">svg</a>, <a href="#VisualisationMixin-png">png</a>, <a href="#VisualisationMixin-pdf">pdf</a>, <a href="#VisualisationMixin-tikz">tikz</a>, <a href="#VisualisationMixin-latex">latex</a></div></li></ul></div><div class="note"><b>Comment lire ce document.</b> Chaque exemple est un script autonome : copiez-le dans un fichier <code>.py</code> (ou dans un terminal Python) et exécutez-le. Les résultats affichés ont été obtenus en exécutant réellement ces scripts lors de la génération du document. Les méthodes des mixins sont disponibles sur <code>ExtendedDFA</code> et <code>ExtendedNFA</code>.</div><h2 id="sec-1">1. Automates finis étendus</h2><p>Ces classes héritent de DFA, NFA et GNFA d'automata-lib et reçoivent toutes les méthodes des mixins décrits dans les sections suivantes.</p><div class="entry"><h3 id="ExtendedFA">ExtendedFA<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>ExtendedFA(**kwargs: Any)</code></p><p>Automate fini étendu : regroupe tous les mixins avec la classe FA.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedFA
+print(repr(issubclass(ExtendedDFA, ExtendedFA)))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="entry"><h3 id="ExtendedDFA">ExtendedDFA<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>ExtendedDFA(*, states: 'AbstractSet[DFAStateT]', input_symbols: 'AbstractSet[str]', transitions: 'DFATransitionsT', initial_state: 'DFAStateT', final_states: 'AbstractSet[DFAStateT]', allow_partial: 'bool' = False) -&gt; 'None'</code></p><p>DFA de automata-lib enrichi des algorithmes de ExtendedFA.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr(dfa.accepts("aa")))
+print(repr(dfa.is_minimal()))
+</pre><h5>Résultat</h5><pre class="out">True
+True
+</pre></div><div class="entry"><h3 id="ExtendedNFA">ExtendedNFA<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>ExtendedNFA(*, states: 'AbstractSet[NFAStateT]', input_symbols: 'AbstractSet[str]', transitions: 'NFATransitionsT', initial_state: 'NFAStateT', final_states: 'AbstractSet[NFAStateT]') -&gt; 'None'</code></p><p>NFA de automata-lib enrichi des algorithmes de ExtendedFA.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q0", "q1"}, "b": {"q0"}}},
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr(nfa.accepts("ba")))
+print(repr(nfa.accepts("ab")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="entry"><h3 id="ExtendedGNFA">ExtendedGNFA<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>ExtendedGNFA(*, states: 'AbstractSet[GNFAStateT]', input_symbols: 'AbstractSet[str]', transitions: 'GNFATransitionsT', initial_state: 'GNFAStateT', final_state: 'GNFAStateT') -&gt; 'None'</code></p><p>GNFA de automata-lib enrichi des algorithmes de ExtendedFA.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA, ExtendedGNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+gnfa = ExtendedGNFA.from_nfa(nfa)
+print(repr(type(gnfa).__name__))
+</pre><h5>Résultat</h5><pre class="out">'ExtendedGNFA'
+</pre></div><h2 id="sec-2">2. Parcours, accessibilité et graphe</h2><p>Parcours en largeur et en profondeur, états accessibles, coaccessibles et utiles, cycles et composantes fortement connexes.</p><div class="entry"><h3 id="AnalyseMixin">AnalyseMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les algorithmes d'analyse sur les automates finis.</p><p>Exemple commun aux méthodes de cette classe:</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+</pre><div class="member"><h4 id="AnalyseMixin-bfs">bfs<span class="sig">(start: Hashable = None) -&gt; tuple</span><span class="kind">méthode</span></h4><p>Parcours en largeur (BFS), à l'aide d'une file.</p><p>Les successeurs sont visités dans l'ordre alphabétique pour que l'ordre de visite soit toujours le même.</p><h5>Paramètres</h5><pre class="doc">start : état de départ (l'état initial par défaut).</pre><h5>Valeur renvoyée</h5><pre class="doc">tuple
+    États visités, dans l'ordre de visite.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|), où |E| est le nombre de transitions.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.bfs()))
+</pre><h5>Résultat</h5><pre class="out">('q0', 'q1', 'q2', 'q3')
+</pre></div><div class="member"><h4 id="AnalyseMixin-dfs-iterative">dfs_iterative<span class="sig">(start: Hashable = None) -&gt; tuple</span><span class="kind">méthode</span></h4><p>Parcours en profondeur (DFS) itératif, à l'aide d'une pile.</p><h5>Paramètres</h5><pre class="doc">start : état de départ (l'état initial par défaut).</pre><h5>Valeur renvoyée</h5><pre class="doc">tuple
+    États visités, dans l'ordre de visite (ordre préfixe).</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.dfs_iterative()))
+</pre><h5>Résultat</h5><pre class="out">('q0', 'q1', 'q2', 'q3')
+</pre></div><div class="member"><h4 id="AnalyseMixin-dfs-recursive">dfs_recursive<span class="sig">(start: Hashable = None) -&gt; tuple</span><span class="kind">méthode</span></h4><p>Parcours en profondeur (DFS) récursif.</p><h5>Paramètres</h5><pre class="doc">start : état de départ (l'état initial par défaut).</pre><h5>Valeur renvoyée</h5><pre class="doc">tuple
+    États visités, dans l'ordre de visite (ordre préfixe).</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.dfs_recursive()))
+</pre><h5>Résultat</h5><pre class="out">('q0', 'q1', 'q2', 'q3')
+</pre></div><div class="member"><h4 id="AnalyseMixin-accessible-states">accessible_states<span class="sig">() -&gt; FrozenSet</span><span class="kind">méthode</span></h4><p>Calcule l'ensemble des états accessibles depuis l'état initial.</p><h5>Valeur renvoyée</h5><pre class="doc">frozenset
+    États atteignables par au moins un chemin depuis l'état initial.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(sorted(nfa.accessible_states())))
+</pre><h5>Résultat</h5><pre class="out">['q0', 'q1', 'q2', 'q3']
+</pre></div><div class="member"><h4 id="AnalyseMixin-is-accessible">is_accessible<span class="sig">(state: Hashable) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si `state` est accessible depuis l'état initial.</p><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.is_accessible("q3")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="AnalyseMixin-coaccessible-states">coaccessible_states<span class="sig">() -&gt; FrozenSet</span><span class="kind">méthode</span></h4><p>Calcule les états depuis lesquels on peut atteindre un état final.</p><p>Parcours en largeur sur l'automate renversé, depuis les états acceptants.</p><h5>Valeur renvoyée</h5><pre class="doc">frozenset
+    États coaccessibles.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(sorted(nfa.coaccessible_states())))
+</pre><h5>Résultat</h5><pre class="out">['q0', 'q1', 'q2']
+</pre></div><div class="member"><h4 id="AnalyseMixin-is-coaccessible">is_coaccessible<span class="sig">(state: Hashable) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si un état final est atteignable depuis `state`.</p><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.is_coaccessible("q3")))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div><div class="member"><h4 id="AnalyseMixin-useful-states">useful_states<span class="sig">() -&gt; FrozenSet</span><span class="kind">méthode</span></h4><p>Calcule les états utiles (accessibles et coaccessibles).</p><h5>Valeur renvoyée</h5><pre class="doc">frozenset
+    Intersection des états accessibles et coaccessibles.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(sorted(nfa.useful_states())))
+</pre><h5>Résultat</h5><pre class="out">['q0', 'q1', 'q2']
+</pre></div><div class="member"><h4 id="AnalyseMixin-is-trim">is_trim<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si l'automate est émondé (tous ses états sont utiles).</p><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.is_trim()))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div><div class="member"><h4 id="AnalyseMixin-is-empty">is_empty<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le langage reconnu est vide.</p><p>Le langage est vide si aucun état accessible n'est acceptant.</p><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.is_empty()))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div><div class="member"><h4 id="AnalyseMixin-reachable-from">reachable_from<span class="sig">(state: Hashable) -&gt; FrozenSet</span><span class="kind">méthode</span></h4><p>Calcule les états atteignables depuis `state` (lui-même inclus).</p><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(sorted(nfa.reachable_from("q1"))))
+</pre><h5>Résultat</h5><pre class="out">['q1', 'q2', 'q3']
+</pre></div><div class="member"><h4 id="AnalyseMixin-predecessors">predecessors<span class="sig">(state: Hashable) -&gt; FrozenSet</span><span class="kind">méthode</span></h4><p>Calcule les prédécesseurs directs de `state`.</p><p>Ce sont les états qui ont une transition vers `state`.</p><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(sorted(nfa.predecessors("q3"))))
+</pre><h5>Résultat</h5><pre class="out">['q1', 'q3']
+</pre></div><div class="member"><h4 id="AnalyseMixin-has-cycle">has_cycle<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le graphe de l'automate contient un cycle.</p><p>Tous les états sont examinés, même les états inaccessibles.</p><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.has_cycle()))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="AnalyseMixin-has-cycle-from">has_cycle_from<span class="sig">(state: Hashable) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste s'il existe un cycle atteignable depuis `state`.</p><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"b": {"q2"}, "a": {"q3"}},
+        "q3": {"a": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.has_cycle_from("q2")))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div></div><div class="entry"><h3 id="GrapheMixin">GrapheMixin<span class="kind">mixin</span></h3><p>Mixin regroupant des algorithmes de graphe sur les automates finis.</p><p>S'appuie sur `AnalyseMixin`, `ConversionMixin` et `SimulationMixin`.</p><p>Exemple commun aux méthodes de cette classe:</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"a": {"q2"}},
+        "q2": {"a": {"q1"}, "b": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q3"},
+)
+</pre><div class="member"><h4 id="GrapheMixin-strongly-connected-components">strongly_connected_components<span class="sig">() -&gt; FrozenSet[FrozenSet]</span><span class="kind">méthode</span></h4><p>Calcule les composantes fortement connexes (algorithme de Kosaraju).</p><p>Deux états sont dans la même composante s'ils sont atteignables l'un depuis l'autre. Les composantes forment une partition des états.</p><pre class="doc">1. Un premier parcours en profondeur note l'ordre de fin de visite.
+2. On parcourt ensuite le graphe renversé, dans l'ordre inverse de
+   fin de visite : chaque parcours donne une composante.</pre><h5>Valeur renvoyée</h5><pre class="doc">frozenset
+    Ensemble de composantes, chacune étant un frozenset d'états.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"a": {"q2"}},
+        "q2": {"a": {"q1"}, "b": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q3"},
+)
+print(repr(sorted(map(sorted, nfa.strongly_connected_components()))))
+</pre><h5>Résultat</h5><pre class="out">[['q0'], ['q1', 'q2'], ['q3']]
+</pre></div><div class="member"><h4 id="GrapheMixin-is-finite">is_finite<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le langage reconnu est fini.</p><p>Le langage est infini s'il existe un cycle qui passe par des états utiles. Les ε-transitions sont supprimées d'abord : un cycle formé uniquement d'ε-transitions ne produit aucun mot de plus.</p><h5>Complexité</h5><pre class="doc">O(|Q| · (|Q| + |E|)), à cause de la suppression des ε-transitions.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": {"q1"}},
+        "q1": {"a": {"q2"}},
+        "q2": {"a": {"q1"}, "b": {"q3"}},
+    },
+    initial_state="q0",
+    final_states={"q3"},
+)
+print(repr(nfa.is_finite()))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div></div><h2 id="sec-3">3. Simulation, ε-transitions et déterminisation</h2><p>Reconnaissance d'un mot, trace d'exécution, ε-fermeture, déterminisation et suppression des ε-transitions.</p><div class="entry"><h3 id="SimulationMixin">SimulationMixin<span class="kind">mixin</span></h3><p>Mixin regroupant l'exécution d'un mot et les algorithmes sur les ε.</p><p>S'appuie sur `ConversionMixin` pour le contrôle du type d'automate.</p><p>Exemple commun aux méthodes de cette classe:</p><p>Ce NFA reconnaît les mots « a », « aa », « aaa », ...</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"": {"q1"}},
+        "q1": {"a": {"q1", "q2"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+</pre><div class="member"><h4 id="SimulationMixin-epsilon-closure">epsilon_closure<span class="sig">(states) -&gt; FrozenSet</span><span class="kind">méthode</span></h4><p>Calcule l'ε-fermeture d'un état ou d'un ensemble d'états.</p><p>C'est l'ensemble des états atteignables en suivant uniquement des ε-transitions (les états de départ sont inclus). Pour un DFA, qui n'a pas d'ε-transition, la fermeture est l'ensemble de départ.</p><h5>Paramètres</h5><pre class="doc">states : un état, ou un ensemble d'états.</pre><h5>Valeur renvoyée</h5><pre class="doc">frozenset
+    L'ε-fermeture.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si un état est inconnu.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"": {"q1"}},
+        "q1": {"a": {"q1", "q2"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(sorted(nfa.epsilon_closure("q0"))))
+</pre><h5>Résultat</h5><pre class="out">['q0', 'q1']
+</pre></div><div class="member"><h4 id="SimulationMixin-trace">trace<span class="sig">(word: Iterable[Hashable]) -&gt; tuple</span><span class="kind">méthode</span></h4><p>Calcule la trace d'exécution d'un mot.</p><p>La trace est la suite des ensembles d'états actifs : d'abord l'ε-fermeture de l'état initial, puis un ensemble après chaque symbole lu. Pour un DFA, chaque ensemble a un seul état, ou aucun si l'automate est bloqué.</p><h5>Paramètres</h5><pre class="doc">word : le mot (une chaîne, ou une suite de symboles).</pre><h5>Valeur renvoyée</h5><pre class="doc">tuple
+    Tuple de frozensets, de longueur len(word) + 1.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si le mot contient un symbole absent de l'alphabet.</pre><h5>Complexité</h5><pre class="doc">O(|w| · (|Q| + |E|)).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"": {"q1"}},
+        "q1": {"a": {"q1", "q2"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr([sorted(step) for step in nfa.trace("a")]))
+</pre><h5>Résultat</h5><pre class="out">[['q0', 'q1'], ['q1', 'q2']]
+</pre></div><div class="member"><h4 id="SimulationMixin-accepts">accepts<span class="sig">(word: Iterable[Hashable]) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si l'automate reconnaît le mot, en simulant son exécution.</p><p>Le mot est accepté si le dernier ensemble de la trace contient un état final.</p><h5>Complexité</h5><pre class="doc">O(|w| · (|Q| + |E|)).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"": {"q1"}},
+        "q1": {"a": {"q1", "q2"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(nfa.accepts("aa")))
+print(repr(nfa.accepts("")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="SimulationMixin-determinize">determinize<span class="sig">()</span><span class="kind">méthode</span></h4><p>Détermine l'automate par la construction des sous-ensembles.</p><p>Chaque état du DFA est un ensemble d'états du NFA. On part de l'ε-fermeture de l'état initial, puis on construit seulement les ensembles accessibles. L'ensemble vide joue le rôle de puits, donc le DFA obtenu est complet. Un DFA est renvoyé tel quel.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA dont les états sont des frozensets d'états du NFA.</pre><h5>Complexité</h5><pre class="doc">O(2^|Q| · |Σ| · |Q|) dans le pire cas.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"": {"q1"}},
+        "q1": {"a": {"q1", "q2"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+dfa = nfa.determinize()
+print(repr(len(dfa.states)))
+print(repr(dfa.accepts_input("aa")))
+</pre><h5>Résultat</h5><pre class="out">3
+True
+</pre></div><div class="member"><h4 id="SimulationMixin-remove-epsilon">remove_epsilon<span class="sig">()</span><span class="kind">méthode</span></h4><p>Supprime les ε-transitions en les propageant avec les ε-fermetures.</p><p>Les états restent les mêmes. Pour chaque état p et chaque symbole a, la nouvelle transition mène à l'ε-fermeture des états atteints par a depuis l'ε-fermeture de p. Un état devient final si son ε-fermeture contient un état final. Un DFA est renvoyé tel quel.</p><h5>Valeur renvoyée</h5><pre class="doc">Automate sans ε-transition qui reconnaît le même langage.</pre><h5>Complexité</h5><pre class="doc">O(|Q| · |Σ| · (|Q| + |E|)).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"": {"q1"}},
+        "q1": {"a": {"q1", "q2"}},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(sorted(nfa.remove_epsilon().transitions["q0"]["a"])))
+</pre><h5>Résultat</h5><pre class="out">['q1', 'q2']
+</pre></div></div><h2 id="sec-4">4. Transformations et propriétés du langage</h2><p>Émondage, complétion, complément, miroir, langage préfixe-clos.</p><div class="entry"><h3 id="ConversionMixin">ConversionMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les transformations et conversions d'automates.</p><p>Chaque transformation renvoie un **nouvel** automate : `self` n'est jamais modifié. Ces méthodes s'appuient sur `AnalyseMixin` (états utiles) et fonctionnent pour les DFA et les NFA, pas pour les GNFA.</p><p>Exemple commun aux méthodes de cette classe:</p><p>Ce DFA (partiel) reconnaît le seul mot « ab ».</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+</pre><div class="member"><h4 id="ConversionMixin-induced-subautomaton">induced_subautomaton<span class="sig">(states: Iterable[Hashable])</span><span class="kind">méthode</span></h4><p>Extrait le sous-automate induit par un ensemble d'états.</p><p>On garde les états demandés et les seules transitions dont la source et la cible sont gardées. L'état initial doit être conservé.</p><h5>Paramètres</h5><pre class="doc">states : états à conserver.</pre><h5>Valeur renvoyée</h5><pre class="doc">Nouvel automate du même type que `self` (un DFA peut devenir partiel).</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si un état est inconnu ou si l'état initial est absent.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+sub = dfa.induced_subautomaton({"q0", "q1"})
+print(repr(sorted(sub.states)))
+print(repr(sub.final_states))
+</pre><h5>Résultat</h5><pre class="out">['q0', 'q1']
+frozenset()
+</pre></div><div class="member"><h4 id="ConversionMixin-trim">trim<span class="sig">()</span><span class="kind">méthode</span></h4><p>Émonde l'automate : supprime les états qui ne sont pas utiles.</p><p>Un état est utile s'il est accessible et coaccessible. Si le langage est vide, on garde seulement l'état initial, sans transition ni état final (un automate doit toujours avoir un état initial).</p><h5>Valeur renvoyée</h5><pre class="doc">Nouvel automate émondé, qui reconnaît le même langage.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+print(repr(sorted(dfa.trim().states)))
+</pre><h5>Résultat</h5><pre class="out">['q0', 'q1', 'q2']
+</pre></div><div class="member"><h4 id="ConversionMixin-is-complete">is_complete<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si chaque état a une transition pour chaque symbole.</p><h5>Complexité</h5><pre class="doc">O(|Q| · |Σ|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+print(repr(dfa.is_complete()))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div><div class="member"><h4 id="ConversionMixin-complete">complete<span class="sig">()</span><span class="kind">méthode</span></h4><p>Complète l'automate avec un état puits.</p><p>Toute transition manquante est redirigée vers un nouvel état « puits » qui boucle sur lui-même. Si l'automate est déjà complet, il est renvoyé tel quel (il est immuable, donc sans risque).</p><h5>Valeur renvoyée</h5><pre class="doc">Automate complet qui reconnaît le même langage.</pre><h5>Complexité</h5><pre class="doc">O(|Q| · |Σ|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+total = dfa.complete()
+print(repr(total.is_complete()))
+print(repr(sorted(total.states)))
+</pre><h5>Résultat</h5><pre class="out">True
+['puits', 'q0', 'q1', 'q2', 'q3']
+</pre></div><div class="member"><h4 id="ConversionMixin-complement">complement<span class="sig">()</span><span class="kind">méthode</span></h4><p>Calcule un automate reconnaissant le langage complémentaire.</p><p>On complète d'abord l'automate (oubli classique !), puis on échange états finaux et non finaux. Un NFA est d'abord déterminisé, avec la construction des sous-ensembles de la bibliothèque.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA complet reconnaissant Σ* \ L.</pre><h5>Complexité</h5><pre class="doc">DFA : O(|Q| · |Σ|). NFA : O(2^|Q| · |Σ|) dans le pire cas.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+print(repr(dfa.complement().accepts_input("ab")))
+print(repr(dfa.complement().accepts_input("a")))
+</pre><h5>Résultat</h5><pre class="out">False
+True
+</pre></div><div class="member"><h4 id="ConversionMixin-is-universal">is_universal<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le langage est universel (il contient tous les mots).</p><p>On calcule le complément, puis on teste s'il est vide. L'universalité est relative à l'alphabet de l'automate.</p><h5>Complexité</h5><pre class="doc">DFA : O(|Q| · |Σ|). NFA : O(2^|Q| · |Σ|) dans le pire cas.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+print(repr(dfa.is_universal()))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div><div class="member"><h4 id="ConversionMixin-is-deterministic">is_deterministic<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si l'automate est déterministe.</p><p>Un DFA l'est toujours. Un NFA l'est s'il n'a aucune ε-transition et au plus une cible pour chaque couple (état, symbole).</p><h5>Complexité</h5><pre class="doc">O(|E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+print(repr(dfa.is_deterministic()))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="ConversionMixin-reverse">reverse<span class="sig">()</span><span class="kind">méthode</span></h4><p>Calcule l'automate miroir (langage des mots lus à l'envers).</p><p>On inverse chaque transition. Comme il peut y avoir plusieurs états finaux, on ajoute un nouvel état initial « init » relié par des ε-transitions aux anciens états finaux ; l'ancien état initial devient l'unique état final.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedNFA reconnaissant le miroir du langage.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2", "q3"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1"},
+        "q1": {"b": "q2"},
+        "q2": {},
+        "q3": {"a": "q3"},
+    },
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+print(repr(dfa.reverse().accepts_input("ba")))
+print(repr(dfa.reverse().accepts_input("ab")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div></div><div class="entry"><h3 id="LangageMixin">LangageMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les propriétés et opérations sur le langage reconnu.</p><p>S'appuie sur `AnalyseMixin` (états utiles), `ConversionMixin` (émondage) et `SimulationMixin` (déterminisation d'un NFA).</p><p>Exemple commun aux méthodes de cette classe:</p><p>Ce DFA reconnaît les mots qui ont un nombre pair de « a ».</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+</pre><div class="member"><h4 id="LangageMixin-is-prefix-closed">is_prefix_closed<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le langage est préfixe-clos.</p><p>Un langage est préfixe-clos si tous les préfixes de chacun de ses mots lui appartiennent. Pour un DFA, c'est le cas quand tous les états utiles (accessibles et coaccessibles) sont finaux. Un NFA est d'abord déterminisé, car un NFA peut avoir un état utile non final sans que le langage cesse d'être préfixe-clos. Le langage vide est préfixe-clos.</p><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">DFA : O(|Q| + |E|). NFA : exponentielle dans le pire cas
+(déterminisation).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr(even_a.is_prefix_closed()))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div><div class="member"><h4 id="LangageMixin-largest-prefix-closed-sublanguage">largest_prefix_closed_sublanguage<span class="sig">()</span><span class="kind">méthode</span></h4><p>Calcule un automate du plus grand sous-langage préfixe-clos.</p><p>C'est l'ensemble des mots dont **tous** les préfixes appartiennent au langage. Sur un DFA, on supprime les états non finaux (et donc les transitions qui y mènent), puis on émonde. Si l'état initial n'est pas final, le résultat est le langage vide.</p><h5>Valeur renvoyée</h5><pre class="doc">Un DFA (éventuellement partiel), préfixe-clos, dont tous les états
+sont finaux.</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">DFA : O(|Q| + |E|). NFA : exponentielle dans le pire cas
+(déterminisation).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+result = even_a.largest_prefix_closed_sublanguage()
+print(repr(result.accepts_input("bbb")))
+print(repr(result.accepts_input("aa")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div></div><h2 id="sec-5">5. Opérations et comparaison de langages</h2><p>Union, intersection, différence, concaténation, étoile, quotients, produit cartésien, inclusion, égalité et isomorphisme.</p><div class="entry"><h3 id="OperationsMixin">OperationsMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les opérations qui construisent un nouvel automate.</p><p>S'appuie sur `RelationsMixin` (produit cartésien), `ConversionMixin` (reconstruction et `reverse`) et `SimulationMixin` (trace d'un mot). Les noms commencent par `language_` quand la bibliothèque possède déjà une méthode proche (`union`, `intersection`, ...) : on évite ainsi de la masquer. Les opérations ne modifient jamais les automates de départ.</p><p>Exemple commun aux méthodes de cette classe:</p><p>`even_a` reconnaît les mots qui ont un nombre pair de « a » ; `ab` reconnaît le seul mot « ab ».</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedNFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ab = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+</pre><div class="member"><h4 id="OperationsMixin-language-union">language_union<span class="sig">(other)</span><span class="kind">méthode</span></h4><p>Calcule un automate de l'union des deux langages (n° 42).</p><p>Construction par produit cartésien : un couple est final si l'un de ses états est final. Les alphabets doivent être égaux.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA complet dont les états sont des couples.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si les alphabets sont différents.</pre><h5>Complexité</h5><pre class="doc">O(|Q1| · |Q2| · |Σ|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedNFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ab = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(even_a.language_union(ab).accepts_input("ab")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="OperationsMixin-language-intersection">language_intersection<span class="sig">(other)</span><span class="kind">méthode</span></h4><p>Calcule un automate de l'intersection des deux langages (n° 43).</p><p>Construction par produit cartésien : un couple est final si ses deux états sont finaux. Les alphabets doivent être égaux.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA complet dont les états sont des couples.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si les alphabets sont différents.</pre><h5>Complexité</h5><pre class="doc">O(|Q1| · |Q2| · |Σ|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedNFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ab = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(even_a.language_intersection(ab).accepts_input("ab")))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div><div class="member"><h4 id="OperationsMixin-language-difference">language_difference<span class="sig">(other)</span><span class="kind">méthode</span></h4><p>Calcule un automate de la différence L(self) \ L(other) (n° 44).</p><p>C'est l'intersection avec le complément de `other`, obtenue en un seul produit : un couple est final si le premier état est final et le second ne l'est pas. Les alphabets doivent être égaux.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA complet dont les états sont des couples.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si les alphabets sont différents.</pre><h5>Complexité</h5><pre class="doc">O(|Q1| · |Q2| · |Σ|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedNFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ab = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(even_a.language_difference(ab).accepts_input("aa")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="OperationsMixin-concatenation">concatenation<span class="sig">(other)</span><span class="kind">méthode</span></h4><p>Calcule un automate de la concaténation L(self) · L(other) (n° 45).</p><p>Les états des deux automates sont étiquetés (0, état) et (1, état) pour rester distincts. Chaque état final du premier est relié à l'état initial du second par une ε-transition, et seuls les états finaux du second restent finaux. Les alphabets peuvent différer : le résultat utilise leur réunion.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedNFA avec ε-transitions.</pre><h5>Complexité</h5><pre class="doc">O(|Q1| + |Q2| + |E1| + |E2|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedNFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ab = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(ab.concatenation(ab).accepts_input("abab")))
+print(repr(ab.concatenation(ab).accepts_input("ab")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="OperationsMixin-star">star<span class="sig">()</span><span class="kind">méthode</span></h4><p>Calcule un automate de l'étoile de Kleene L(self)* (n° 46).</p><p>On ajoute un nouvel état, à la fois initial et final : il accepte le mot vide, et une ε-transition le relie à l'ancien état initial. Chaque ancien état final est relié à ce nouvel état par une ε-transition, ce qui permet de recommencer un mot. Le nouvel état s'appelle « init » (ou « init_1 », ... si le nom est déjà pris).</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedNFA avec ε-transitions.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedNFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ab = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(ab.star().accepts_input("abab")))
+print(repr(ab.star().accepts_input("aba")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="OperationsMixin-quotient-left">quotient_left<span class="sig">(word)</span><span class="kind">méthode</span></h4><p>Calcule le quotient à gauche u⁻¹L = {v | uv ∈ L} (n° 47).</p><p>On lit le mot `u` : les états atteints deviennent les nouveaux états de départ. Pour un DFA, le résultat est un DFA qui garde tous les états de départ (certains peuvent devenir inaccessibles : utiliser `trim()` pour les enlever) ; si le mot bloque l'automate, le langage est vide. Pour un NFA, un nouvel état initial « init » est relié par des ε-transitions aux états atteints.</p><h5>Paramètres</h5><pre class="doc">word : mot `u` (une chaîne ou une suite de symboles).</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si le mot contient un symbole inconnu.</pre><h5>Complexité</h5><pre class="doc">O(|u| · (|Q| + |E|) + |Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedNFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ab = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(even_a.quotient_left("a").accepts_input("a")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="OperationsMixin-quotient-right">quotient_right<span class="sig">(word)</span><span class="kind">méthode</span></h4><p>Calcule le quotient à droite Lu⁻¹ = {v | vu ∈ L} (n° 48).</p><p>Construction duale : le quotient à droite de L par `u` est le miroir du quotient à gauche, par le mot renversé, du miroir de L. On renverse donc l'automate, on calcule le quotient à gauche par le mot renversé, puis on renverse à nouveau.</p><h5>Paramètres</h5><pre class="doc">word : mot `u` (une chaîne ou une suite de symboles).</pre><h5>Valeur renvoyée</h5><pre class="doc">ExtendedNFA (utiliser `determinize()` pour obtenir un DFA).</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si le mot contient un symbole inconnu.</pre><h5>Complexité</h5><pre class="doc">O(|u| · (|Q| + |E|) + |Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA, ExtendedNFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ab = ExtendedNFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q1"}}, "q1": {"b": {"q2"}}},
+    initial_state="q0",
+    final_states={"q2"},
+)
+print(repr(ab.quotient_right("b").accepts_input("a")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div></div><div class="entry"><h3 id="RelationsMixin">RelationsMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les opérations qui combinent ou comparent deux automates.</p><p>S'appuie sur `ConversionMixin` (complétion), `SimulationMixin` (déterminisation) et `AnalyseMixin` (test du vide). Les deux automates doivent avoir le même alphabet, sinon une ValueError est levée.</p><p>Exemple commun aux méthodes de cette classe:</p><p>`even_a` reconnaît les mots qui ont un nombre pair de « a » ; `ends_with_a` reconnaît les mots qui finissent par « a ».</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ends_with_a = ExtendedDFA(
+    states={"x", "y"},
+    input_symbols={"a", "b"},
+    transitions={
+        "x": {"a": "y", "b": "x"},
+        "y": {"a": "y", "b": "x"},
+    },
+    initial_state="x",
+    final_states={"y"},
+)
+</pre><div class="member"><h4 id="RelationsMixin-product">product<span class="sig">(other, accept: Callable[[bool, bool], bool] | None = None)</span><span class="kind">méthode</span></h4><p>Construit le produit cartésien de deux automates.</p><p>Les deux automates sont d'abord rendus déterministes et complets. On construit ensuite « paresseusement » seulement les couples d'états accessibles, à partir du couple des états initiaux. Un couple est final quand `accept(p est final, q est final)` vaut True.</p><h5>Paramètres</h5><pre class="doc">other : autre automate étendu, de même alphabet.
+accept : fonction de deux booléens qui décide si un couple est final.
+    Par défaut, l'intersection (les deux états sont finaux).</pre><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA complet dont les états sont des couples (p, q).</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si les alphabets sont différents.
+TypeError
+    Si `other` n'est pas un automate étendu.</pre><h5>Complexité</h5><pre class="doc">O(|Q1| · |Q2| · |Σ|) (plus la déterminisation d'un éventuel NFA).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ends_with_a = ExtendedDFA(
+    states={"x", "y"},
+    input_symbols={"a", "b"},
+    transitions={
+        "x": {"a": "y", "b": "x"},
+        "y": {"a": "y", "b": "x"},
+    },
+    initial_state="x",
+    final_states={"y"},
+)
+both = even_a.product(ends_with_a)
+print(repr(both.accepts_input("aa")))
+print(repr(both.accepts_input("a")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="RelationsMixin-language-subset">language_subset<span class="sig">(other) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste l'inclusion de langages : L(self) ⊆ L(other).</p><p>Le langage de `self` est inclus dans celui de `other` si l'ensemble des mots de `self` qui ne sont pas dans `other` est vide : on teste le vide du produit où les couples finaux sont « final dans self et non final dans other ».</p><h5>Complexité</h5><pre class="doc">O(|Q1| · |Q2| · |Σ|) pour deux DFA.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ends_with_a = ExtendedDFA(
+    states={"x", "y"},
+    input_symbols={"a", "b"},
+    transitions={
+        "x": {"a": "y", "b": "x"},
+        "y": {"a": "y", "b": "x"},
+    },
+    initial_state="x",
+    final_states={"y"},
+)
+print(repr(even_a.language_subset(even_a)))
+print(repr(even_a.language_subset(ends_with_a)))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="RelationsMixin-language-equals">language_equals<span class="sig">(other) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste l'égalité de langages, par double inclusion.</p><h5>Complexité</h5><pre class="doc">O(|Q1| · |Q2| · |Σ|) pour deux DFA.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ends_with_a = ExtendedDFA(
+    states={"x", "y"},
+    input_symbols={"a", "b"},
+    transitions={
+        "x": {"a": "y", "b": "x"},
+        "y": {"a": "y", "b": "x"},
+    },
+    initial_state="x",
+    final_states={"y"},
+)
+print(repr(even_a.language_equals(even_a.complement().complement())))
+print(repr(even_a.language_equals(ends_with_a)))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="RelationsMixin-language-disjoint">language_disjoint<span class="sig">(other) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si les deux langages n'ont aucun mot en commun.</p><p>C'est le test du vide de l'intersection.</p><h5>Complexité</h5><pre class="doc">O(|Q1| · |Q2| · |Σ|) pour deux DFA.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ends_with_a = ExtendedDFA(
+    states={"x", "y"},
+    input_symbols={"a", "b"},
+    transitions={
+        "x": {"a": "y", "b": "x"},
+        "y": {"a": "y", "b": "x"},
+    },
+    initial_state="x",
+    final_states={"y"},
+)
+print(repr(even_a.language_disjoint(even_a.complement())))
+print(repr(even_a.language_disjoint(ends_with_a)))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="RelationsMixin-is-isomorphic">is_isomorphic<span class="sig">(other) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si deux DFA sont identiques au renommage des états près.</p><p>On parcourt les deux automates en parallèle à partir des états initiaux, en construisant une correspondance entre les états. Les automates sont isomorphes si cette correspondance est une bijection qui respecte les états finaux et les transitions. Tous les états doivent être accessibles (sinon le résultat est False : utiliser `trim()` ou `minimize()` avant). Deux alphabets différents donnent False.</p><h5>Exceptions</h5><pre class="doc">TypeError
+    Si l'un des deux automates n'est pas un DFA.</pre><h5>Complexité</h5><pre class="doc">O(|Q| · |Σ|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+even_a = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+ends_with_a = ExtendedDFA(
+    states={"x", "y"},
+    input_symbols={"a", "b"},
+    transitions={
+        "x": {"a": "y", "b": "x"},
+        "y": {"a": "y", "b": "x"},
+    },
+    initial_state="x",
+    final_states={"y"},
+)
+print(repr(even_a.is_isomorphic(even_a)))
+print(repr(even_a.is_isomorphic(ends_with_a)))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div></div><h2 id="sec-6">6. Minimisation et changements de représentation</h2><p>États distinguables, classes d'équivalence, minimisation de Moore et de Brzozowski, conversions NFA et DFA.</p><div class="entry"><h3 id="MinimisationMixin">MinimisationMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les algorithmes de minimisation des automates.</p><p>S'appuie sur `RelationsMixin` (`_ext_complete_dfa`) et `AnalyseMixin` (états accessibles). Un NFA est d'abord déterminisé : ses états sont alors des ensembles d'états.</p><p>Exemple commun aux méthodes de cette classe:</p><p>Ce DFA reconnaît les mots qui ont un nombre pair de « a ». Les états « e1 » et « e2 » jouent le même rôle : ils sont équivalents.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+redundant = ExtendedDFA(
+    states={"e1", "e2", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e1": {"a": "o", "b": "e2"},
+        "e2": {"a": "o", "b": "e1"},
+        "o": {"a": "e1", "b": "o"},
+    },
+    initial_state="e1",
+    final_states={"e1", "e2"},
+)
+</pre><div class="member"><h4 id="MinimisationMixin-distinguishable-pairs">distinguishable_pairs<span class="sig">() -&gt; FrozenSet[FrozenSet]</span><span class="kind">méthode</span></h4><p>Calcule les couples d'états distinguables.</p><p>Deux états sont distinguables s'il existe un mot qui mène l'un à un état final et l'autre à un état non final. L'automate est d'abord complété (un état « puits » peut apparaître dans le résultat).</p><h5>Valeur renvoyée</h5><pre class="doc">frozenset
+    Ensemble de couples {p, q}, chacun étant un frozenset de 2 états.</pre><h5>Complexité</h5><pre class="doc">O(|Q|^4 · |Σ|) dans le pire cas (algorithme pédagogique).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+redundant = ExtendedDFA(
+    states={"e1", "e2", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e1": {"a": "o", "b": "e2"},
+        "e2": {"a": "o", "b": "e1"},
+        "o": {"a": "e1", "b": "o"},
+    },
+    initial_state="e1",
+    final_states={"e1", "e2"},
+)
+print(repr(sorted(map(sorted, redundant.distinguishable_pairs()))))
+</pre><h5>Résultat</h5><pre class="out">[['e1', 'o'], ['e2', 'o']]
+</pre></div><div class="member"><h4 id="MinimisationMixin-equivalence-classes">equivalence_classes<span class="sig">() -&gt; FrozenSet[FrozenSet]</span><span class="kind">méthode</span></h4><p>Calcule les classes d'équivalence de Myhill-Nerode des états.</p><p>Deux états sont équivalents s'ils ne sont pas distinguables. Les classes forment une partition des états de l'automate complet.</p><h5>Valeur renvoyée</h5><pre class="doc">frozenset
+    Ensemble de classes, chacune étant un frozenset d'états.</pre><h5>Complexité</h5><pre class="doc">O(|Q|^4 · |Σ|) dans le pire cas.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+redundant = ExtendedDFA(
+    states={"e1", "e2", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e1": {"a": "o", "b": "e2"},
+        "e2": {"a": "o", "b": "e1"},
+        "o": {"a": "e1", "b": "o"},
+    },
+    initial_state="e1",
+    final_states={"e1", "e2"},
+)
+print(repr(sorted(map(sorted, redundant.equivalence_classes()))))
+</pre><h5>Résultat</h5><pre class="out">[['e1', 'e2'], ['o']]
+</pre></div><div class="member"><h4 id="MinimisationMixin-is-minimal">is_minimal<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le DFA est minimal.</p><p>Un DFA est minimal s'il est complet, si tous ses états sont accessibles et si chaque classe d'équivalence contient un seul état.</p><h5>Exceptions</h5><pre class="doc">TypeError
+    Si l'automate n'est pas un DFA.</pre><h5>Complexité</h5><pre class="doc">O(|Q|^4 · |Σ|) dans le pire cas.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+redundant = ExtendedDFA(
+    states={"e1", "e2", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e1": {"a": "o", "b": "e2"},
+        "e2": {"a": "o", "b": "e1"},
+        "o": {"a": "e1", "b": "o"},
+    },
+    initial_state="e1",
+    final_states={"e1", "e2"},
+)
+print(repr(redundant.is_minimal()))
+print(repr(redundant.minimize().is_minimal()))
+</pre><h5>Résultat</h5><pre class="out">False
+True
+</pre></div><div class="member"><h4 id="MinimisationMixin-minimize">minimize<span class="sig">()</span><span class="kind">méthode</span></h4><p>Calcule le DFA minimal complet qui reconnaît le même langage.</p><pre class="doc">1. On complète (ou on détermine) l'automate.
+2. On supprime les états inaccessibles.
+3. On fusionne les états équivalents.</pre><p>Les états du résultat sont renommés q0, q1, ... dans l'ordre d'un parcours en largeur : deux DFA minimaux de même langage sont donc isomorphes (et ici identiques).</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA minimal et complet.</pre><h5>Complexité</h5><pre class="doc">O(|Q|^4 · |Σ|) dans le pire cas.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+redundant = ExtendedDFA(
+    states={"e1", "e2", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e1": {"a": "o", "b": "e2"},
+        "e2": {"a": "o", "b": "e1"},
+        "o": {"a": "e1", "b": "o"},
+    },
+    initial_state="e1",
+    final_states={"e1", "e2"},
+)
+small = redundant.minimize()
+print(repr(len(small.states)))
+print(repr(small.accepts_input("aab")))
+</pre><h5>Résultat</h5><pre class="out">2
+True
+</pre></div></div><div class="entry"><h3 id="RepresentationMixin">RepresentationMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les changements de représentation d'un automate.</p><p>S'appuie sur `ConversionMixin` (complétion, `_ext_edges`) et `SimulationMixin` (déterminisation). Ne fonctionne pas sur un GNFA.</p><p>Exemple commun aux méthodes de cette classe:</p><p>Ce NFA reconnaît les mots qui finissent par « a ».</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q0", "q1"}, "b": {"q0"}}},
+    initial_state="q0",
+    final_states={"q1"},
+)
+</pre><div class="member"><h4 id="RepresentationMixin-to-nfa">to_nfa<span class="sig">()</span><span class="kind">méthode</span></h4><p>Convertit l'automate en NFA (n° 52, première moitié).</p><p>Un DFA devient un NFA dont chaque transition mène à un ensemble d'un seul état. Un NFA est renvoyé tel quel.</p><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q0", "q1"}, "b": {"q0"}}},
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr(nfa.to_nfa() is nfa))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="RepresentationMixin-to-dfa">to_dfa<span class="sig">(rename: bool = False)</span><span class="kind">méthode</span></h4><p>Convertit l'automate en DFA complet (n° 52).</p><p>Un NFA est déterminisé par la construction des sous-ensembles. Un DFA est renvoyé tel quel, sauf avec `rename=True`.</p><h5>Paramètres</h5><pre class="doc">rename : si True, on complète le DFA, on garde les états accessibles
+    et on les renomme q0, q1, ... (utile pour l'affichage).</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(2^|Q| · |Σ|) dans le pire cas pour un NFA.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q0", "q1"}, "b": {"q0"}}},
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr(sorted(nfa.to_dfa(rename=True).states)))
+</pre><h5>Résultat</h5><pre class="out">['q0', 'q1']
+</pre></div><div class="member"><h4 id="RepresentationMixin-brzozowski-minimize">brzozowski_minimize<span class="sig">()</span><span class="kind">méthode</span></h4><p>Minimise par l'algorithme de Brzozowski (n° 50).</p><p>On détermine deux fois l'automate miroir : miroir, déterminisation, miroir, déterminisation. Le résultat est le DFA minimal complet du même langage, avec les états renommés q0, q1, ... : il est identique à celui de `minimize()`.</p><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(2^|Q| · |Σ|) dans le pire cas (en pratique, souvent bien moins).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedNFA
+nfa = ExtendedNFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": {"q0", "q1"}, "b": {"q0"}}},
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr(len(nfa.brzozowski_minimize().states)))
+</pre><h5>Résultat</h5><pre class="out">2
+</pre></div></div><h2 id="sec-7">7. Expressions rationnelles</h2><p>Arbre syntaxique, lecture d'une expression, dérivées de Brzozowski, construction de Thompson et automate des dérivées.</p><div class="entry"><h3 id="Regex">Regex<span class="kind">classe</span></h3><p>Expression rationnelle immuable : classe de base de l'arbre syntaxique.</p><p>Les sous-classes sont `Empty` (∅), `Epsilon` (ε), `Symbol`, `Union`, `Concat` et `Star`. On construit une expression avec `parse(...)` ou avec `make_union`, `make_concat` et `make_star`, qui la mettent toujours sous forme normale : l'union est aplatie, triée et sans doublon, la concaténation est aplatie, ∅ absorbe, ε disparaît et l'étoile d'une étoile est simplifiée. Deux expressions équivalentes par ces règles sont donc égales (==), ce qui garantit que l'ensemble des dérivées est fini.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+regex = parse("(a|b)*abb")
+print(repr(regex.matches("aabb")))
+print(repr(str(regex.derivative("a"))))
+</pre><h5>Résultat</h5><pre class="out">True
+'(a|b)*abb|bb'
+</pre><div class="member"><h4 id="Regex-nullable">nullable<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le mot vide appartient au langage de l'expression.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+print(repr(parse("a*").nullable()))
+print(repr(parse("ab").nullable()))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="Regex-derivative">derivative<span class="sig">(symbol: str) -&gt; 'Regex'</span><span class="kind">méthode</span></h4><p>Calcule la dérivée de Brzozowski par un symbole.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+print(repr(str(parse("ab").derivative("a"))))
+print(repr(str(parse("ab").derivative("b"))))
+</pre><h5>Résultat</h5><pre class="out">'b'
+'∅'
+</pre></div><div class="member"><h4 id="Regex-symbols">symbols<span class="sig">() -&gt; FrozenSet[str]</span><span class="kind">méthode</span></h4><p>Renvoie l'ensemble des symboles qui apparaissent dans l'expression.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+print(repr(sorted(parse("(a|b)c*").symbols())))
+</pre><h5>Résultat</h5><pre class="out">['a', 'b', 'c']
+</pre></div><div class="member"><h4 id="Regex-parse">parse<span class="sig">(text: str) -&gt; 'Regex'</span><span class="kind">méthode statique</span></h4><p>Lit une expression rationnelle (voir la fonction `parse`).</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import Regex
+print(repr(str(Regex.parse("a|b"))))
+</pre><h5>Résultat</h5><pre class="out">'a|b'
+</pre></div><div class="member"><h4 id="Regex-derivative-word">derivative_word<span class="sig">(word: Iterable[str]) -&gt; 'Regex'</span><span class="kind">méthode</span></h4><p>Calcule la dérivée par un mot : on dérive lettre après lettre.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+print(repr(str(parse("abc").derivative_word("ab"))))
+</pre><h5>Résultat</h5><pre class="out">'c'
+</pre></div><div class="member"><h4 id="Regex-matches">matches<span class="sig">(word: Iterable[str]) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si un mot appartient au langage de l'expression.</p><p>Un mot est reconnu si sa dérivée est nullable.</p><h5>Complexité</h5><pre class="doc">Proportionnelle à la longueur du mot (et à la taille des dérivées).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+print(repr(parse("(a|b)*abb").matches("aabb")))
+print(repr(parse("(a|b)*abb").matches("abab")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="Regex-to-nfa">to_nfa<span class="sig">(alphabet: Iterable[str] | None = None)</span><span class="kind">méthode</span></h4><p>Construit un NFA avec ε-transitions par la méthode de Thompson.</p><p>Chaque nœud de l'arbre devient un petit automate à un état de départ et un état d'arrivée ; l'union, la concaténation et l'étoile les relient par des ε-transitions. Les états sont des entiers.</p><h5>Paramètres</h5><pre class="doc">alphabet : alphabet de l'automate (par défaut, les symboles de
+    l'expression). Il doit contenir tous ces symboles.</pre><h5>Valeur renvoyée</h5><pre class="doc">ExtendedNFA reconnaissant le langage de l'expression.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si un symbole de l'expression n'est pas dans l'alphabet.</pre><h5>Complexité</h5><pre class="doc">O(n) états et transitions, où n est la taille de l'expression.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+nfa = parse("(ab)*").to_nfa()
+print(repr(nfa.accepts_input("abab")))
+print(repr(nfa.accepts_input("aba")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="Regex-to-dfa">to_dfa<span class="sig">(alphabet: Iterable[str] | None = None, max_states: int = 5000)</span><span class="kind">méthode</span></h4><p>Construit directement un DFA complet, avec les dérivées.</p><p>Les états sont les expressions dérivées de l'expression de départ (celles qui sont égales après normalisation ne comptent qu'une fois). Un état est final s'il est nullable ; ∅ joue le rôle de puits.</p><h5>Paramètres</h5><pre class="doc">alphabet : alphabet de l'automate (par défaut, les symboles de
+    l'expression).
+max_states : garde-fou contre un nombre trop grand d'états.</pre><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA complet dont les états sont des expressions.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si un symbole de l'expression n'est pas dans l'alphabet.
+RuntimeError
+    Si le nombre d'états dépasse `max_states`.</pre><h5>Complexité</h5><pre class="doc">O(d · |Σ|) dérivées, où d est le nombre de dérivées distinctes.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+dfa = parse("ab").to_dfa()
+print(repr(len(dfa.states)))
+print(repr(dfa.accepts_input("ab")))
+</pre><h5>Résultat</h5><pre class="out">4
+True
+</pre></div></div><div class="entry"><h3 id="Empty">Empty<span class="kind">classe</span></h3><p>∅ : l'expression du langage vide.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import EMPTY
+print(repr(str(EMPTY)))
+print(repr(EMPTY.nullable()))
+</pre><h5>Résultat</h5><pre class="out">'∅'
+False
+</pre></div><div class="entry"><h3 id="Epsilon">Epsilon<span class="kind">classe</span></h3><p>ε : l'expression du langage réduit au mot vide.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import EPSILON
+print(repr(str(EPSILON)))
+print(repr(EPSILON.nullable()))
+</pre><h5>Résultat</h5><pre class="out">'ε'
+True
+</pre></div><div class="entry"><h3 id="Symbol">Symbol<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>Symbol(char: str)</code></p><p>Une lettre de l'alphabet.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import EPSILON, Symbol
+print(repr(str(Symbol("a"))))
+print(repr(Symbol("a").derivative("a") == EPSILON))
+</pre><h5>Résultat</h5><pre class="out">'a'
+True
+</pre></div><div class="entry"><h3 id="Union">Union<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>Union(items: Tuple[Regex, ...])</code></p><p>Union de plusieurs expressions (à construire avec `make_union`).</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import Symbol, make_union
+union = make_union(Symbol("b"), Symbol("a"))
+print(repr(type(union).__name__))
+print(repr(str(union)))
+</pre><h5>Résultat</h5><pre class="out">'Union'
+'a|b'
+</pre></div><div class="entry"><h3 id="Concat">Concat<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>Concat(items: Tuple[Regex, ...])</code></p><p>Concaténation de plusieurs expressions (à construire avec `make_concat`).</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import Symbol, make_concat
+concat = make_concat(Symbol("a"), Symbol("b"))
+print(repr(type(concat).__name__))
+print(repr(str(concat)))
+</pre><h5>Résultat</h5><pre class="out">'Concat'
+'ab'
+</pre></div><div class="entry"><h3 id="Star">Star<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>Star(inner: Regex)</code></p><p>Étoile de Kleene (à construire avec `make_star`).</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import Symbol, make_star
+star = make_star(Symbol("a"))
+print(repr(type(star).__name__))
+print(repr(str(star)))
+</pre><h5>Résultat</h5><pre class="out">'Star'
+'a*'
+</pre></div><div class="entry"><h3 id="parse">parse<span class="sig">(text: str) -&gt; Regex</span><span class="kind">fonction</span></h3><p>Lit une expression rationnelle écrite en texte.</p><p>Syntaxe : `|` pour l'union, la concaténation par simple juxtaposition, `*` (étoile), `+` (une ou plusieurs fois) et `?` (facultatif) en suffixe, `ε` pour le mot vide, `∅` pour le langage vide, des parenthèses, et `\` devant un caractère spécial pour l'utiliser comme symbole. Les symboles font un seul caractère et les espaces sont ignorés. `()` vaut ε. Le résultat est sous forme normale (voir `Regex`).</p><h5>Exceptions</h5><pre class="doc">ValueError
+    Si l'expression est mal formée (parenthèse manquante, opérateur sans
+    opérande, `\` à la fin).</pre><h5>Complexité</h5><pre class="doc">O(n), où n est la longueur du texte.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+print(repr(str(parse("b|a|b"))))
+print(repr(parse("a+") == parse("aa*")))
+</pre><h5>Résultat</h5><pre class="out">'a|b'
+True
+</pre></div><div class="entry"><h3 id="make-union">make_union<span class="sig">(*parts: Regex) -&gt; Regex</span><span class="kind">fonction</span></h3><p>Construit l'union de plusieurs expressions, sous forme normale.</p><p>L'union est aplatie, triée, sans doublon, et ∅ disparaît.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import Symbol, make_union
+print(repr(str(make_union(Symbol("b"), Symbol("a"), Symbol("b")))))
+</pre><h5>Résultat</h5><pre class="out">'a|b'
+</pre></div><div class="entry"><h3 id="make-concat">make_concat<span class="sig">(*parts: Regex) -&gt; Regex</span><span class="kind">fonction</span></h3><p>Construit la concaténation de plusieurs expressions, sous forme normale.</p><p>La concaténation est aplatie, ε disparaît, et ∅ absorbe tout.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import EPSILON, Symbol, make_concat
+print(repr(str(make_concat(Symbol("a"), EPSILON, Symbol("b")))))
+</pre><h5>Résultat</h5><pre class="out">'ab'
+</pre></div><div class="entry"><h3 id="make-star">make_star<span class="sig">(inner: Regex) -&gt; Regex</span><span class="kind">fonction</span></h3><p>Construit l'étoile d'une expression, sous forme normale.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import Symbol, make_star
+print(repr(str(make_star(make_star(Symbol("a"))))))
+</pre><h5>Résultat</h5><pre class="out">'a*'
+</pre></div><div class="entry"><h3 id="regex-to-nfa">regex_to_nfa<span class="sig">(expression, alphabet: Iterable[str] | None = None)</span><span class="kind">fonction</span></h3><p>Construit le NFA de Thompson d'une expression (texte ou objet Regex).</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import regex_to_nfa
+print(repr(regex_to_nfa("ab*").accepts_input("abbb")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="entry"><h3 id="regex-to-dfa">regex_to_dfa<span class="sig">(expression, alphabet: Iterable[str] | None = None)</span><span class="kind">fonction</span></h3><p>Construit le DFA des dérivées d'une expression (texte ou objet Regex).</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import regex_to_dfa
+print(repr(regex_to_dfa("a|b").accepts_input("b")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><h2 id="sec-8">8. De l'automate à l'expression rationnelle, équations</h2><p>Élimination d'états, lemme d'Arden et systèmes d'équations.</p><div class="entry"><h3 id="RationnelMixin">RationnelMixin<span class="kind">mixin</span></h3><p>Mixin regroupant la conversion d'un automate en expression rationnelle.</p><p>S'appuie sur `ConversionMixin` (émondage et arêtes) et sur le package `automata_extensions.regex` (objets `Regex`). Ne fonctionne pas sur un GNFA. Les symboles de l'automate sont supposés d'un seul caractère pour que l'expression s'affiche correctement.</p><div class="member"><h4 id="RationnelMixin-eliminate-states">eliminate_states<span class="sig">(order: Iterable | None = None) -&gt; tuple</span><span class="kind">méthode</span></h4><p>Élimine les états un par un et renvoie toutes les étapes (n° 39).</p><p>On émonde l'automate, puis on le normalise : un état `START` relié à l'état initial par une ε-transition, un état `END` relié depuis chaque état final, et des flèches étiquetées par des expressions rationnelles (les flèches parallèles sont fusionnées par une union). On supprime ensuite les états un par un : pour chaque chemin p -&gt; s -&gt; q, on crée la flèche p -&gt; q d'étiquette R(p,s) R(s,s)* R(s,q), que l'on réunit à la flèche p -&gt; q déjà présente.</p><h5>Paramètres</h5><pre class="doc">order : ordre de suppression des états utiles (chaque état utile
+    exactement une fois). Par défaut, on supprime à chaque étape
+    l'état qui crée le moins de nouvelles flèches.</pre><h5>Valeur renvoyée</h5><pre class="doc">tuple
+    Tuple d'`EliminationStep` : l'automate normalisé (état supprimé :
+    None), puis une étape par état supprimé. La dernière étape ne
+    contient plus que la flèche (START, END) quand le langage n'est
+    pas vide.</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.
+ValueError
+    Si `order` ne contient pas exactement les états utiles.</pre><h5>Complexité</h5><pre class="doc">O(|Q|^3) opérations sur les expressions (leur taille peut croître vite).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+from automata_extensions.fa.mixins.rationnelles import START, END
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": "q1"}, "q1": {"b": "q2"}, "q2": {}},
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+steps = dfa.eliminate_states()
+print(repr(len(steps)))
+print(repr(str(steps[-1].edges[(START, END)])))
+</pre><h5>Résultat</h5><pre class="out">4
+'ab'
+</pre></div><div class="member"><h4 id="RationnelMixin-to-regex">to_regex<span class="sig">(order: Iterable | None = None) -&gt; Regex</span><span class="kind">méthode</span></h4><p>Convertit l'automate en expression rationnelle, par élimination d'états (n° 53).</p><p>C'est le résultat de `eliminate_states` : l'étiquette de la dernière flèche (START, END). Un langage vide donne ∅ et le langage {ε} donne ε.</p><h5>Paramètres</h5><pre class="doc">order : ordre de suppression des états utiles (facultatif).</pre><h5>Valeur renvoyée</h5><pre class="doc">Regex
+    Expression du même langage que l'automate (`str(...)` pour
+    l'afficher).</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.
+ValueError
+    Si `order` ne contient pas exactement les états utiles.</pre><h5>Complexité</h5><pre class="doc">O(|Q|^3) opérations sur les expressions.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr(str(dfa.to_regex())))
+</pre><h5>Résultat</h5><pre class="out">'(ab*a|b)*'
+</pre></div><div class="member"><h4 id="RationnelMixin-to-regex-arden">to_regex_arden<span class="sig">() -&gt; Regex</span><span class="kind">méthode</span></h4><p>Convertit l'automate en expression rationnelle, avec le lemme d'Arden (n° 54).</p><p>À chaque état q correspond le langage X_q des mots qui mènent de q à un état final. Ces langages vérifient un système d'équations : X_q est la somme des a · X_r pour chaque transition q --a--&gt; r, plus ε si q est final. On résout le système par élimination des inconnues : le lemme d'Arden dit que X = A·X + B a pour solution X = A*·B (c'est le plus petit langage solution), et on remplace X dans les autres équations. La solution pour l'état initial est l'expression cherchée.</p><h5>Valeur renvoyée</h5><pre class="doc">Regex
+    Expression du même langage que l'automate.</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(|Q|^3) opérations sur les expressions.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr(str(dfa.to_regex_arden())))
+</pre><h5>Résultat</h5><pre class="out">'(ab*a|b)*'
+</pre></div></div><div class="entry"><h3 id="EliminationStep">EliminationStep<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>EliminationStep(eliminated: object, edges: Dict[Tuple[object, object], Regex])</code></p><p>Une étape de l'élimination d'états.</p><h5>Attributs</h5><pre class="doc">eliminated : l'état supprimé à cette étape (None pour l'automate de départ).
+edges : dictionnaire {(source, cible): expression} des flèches qui restent.
+    Les états artificiels sont `START` (début) et `END` (fin).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+from automata_extensions.fa.mixins.rationnelles import START, END
+dfa = ExtendedDFA(
+    states={"q0", "q1", "q2"},
+    input_symbols={"a", "b"},
+    transitions={"q0": {"a": "q1"}, "q1": {"b": "q2"}, "q2": {}},
+    initial_state="q0",
+    final_states={"q2"},
+    allow_partial=True,
+)
+step = dfa.eliminate_states()[-1]
+print(repr(step.eliminated in {"q0", "q1", "q2"}))
+print(repr(str(step.edges[(START, END)])))
+</pre><h5>Résultat</h5><pre class="out">True
+'ab'
+</pre></div><div class="entry"><h3 id="arden">arden<span class="sig">(coefficient: Regex, constant: Regex) -&gt; Regex</span><span class="kind">fonction</span></h3><p>Résout l'équation X = A·X + B avec le lemme d'Arden (n° 57).</p><p>Le lemme d'Arden dit que X = A*·B est solution. C'est le plus petit langage solution ; si le mot vide n'appartient pas à A, c'est la seule solution.</p><h5>Paramètres</h5><pre class="doc">coefficient : l'expression A.
+constant : l'expression B.</pre><h5>Valeur renvoyée</h5><pre class="doc">Regex
+    L'expression A*·B, sous forme normale.</pre><h5>Complexité</h5><pre class="doc">O(taille de A + taille de B).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import arden, parse
+print(repr(str(arden(parse("a"), parse("b")))))
+</pre><h5>Résultat</h5><pre class="out">'a*b'
+</pre></div><div class="entry"><h3 id="SystemOfEquations">SystemOfEquations<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>SystemOfEquations(variables: Iterable, coefficients: Mapping | None = None, constants: Mapping | None = None)</code></p><p>Système d'équations rationnelles linéaires à droite (n° 58).</p><p>À chaque variable X_i correspond une équation X_i = A_i1·X_1 + ... + A_in·X_n + B_i, où les A_ij et B_i sont des expressions rationnelles (∅ si absentes). L'objet est immuable : `variables`, `coefficient` et `constant` renvoient des copies ou des valeurs.</p><h5>Paramètres</h5><pre class="doc">variables : les noms des variables (hashables, tous différents).
+coefficients : dictionnaire {(i, j): expression} pour les A_ij.
+constants : dictionnaire {i: expression} pour les B_i.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si une variable est en double ou si un coefficient ou une constante
+    parle d'une variable inconnue.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import SystemOfEquations, parse
+system = SystemOfEquations(
+    ["X"], {("X", "X"): parse("a")}, {"X": parse("b")}
+)
+print(repr(str(system.solve()["X"])))
+</pre><h5>Résultat</h5><pre class="out">'a*b'
+</pre><div class="member"><h4 id="SystemOfEquations-variables">variables<span class="sig"></span><span class="kind">propriété</span></h4><p>Les variables du système, dans l'ordre donné.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import SystemOfEquations, parse
+system = SystemOfEquations(
+    ["X", "Y"], {("X", "Y"): parse("a")}, {"Y": parse("ε")}
+)
+print(repr(system.variables))
+</pre><h5>Résultat</h5><pre class="out">('X', 'Y')
+</pre></div><div class="member"><h4 id="SystemOfEquations-coefficient">coefficient<span class="sig">(source, target) -&gt; Regex</span><span class="kind">méthode</span></h4><p>Renvoie le coefficient de X_target dans l'équation de X_source.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import SystemOfEquations, parse
+system = SystemOfEquations(
+    ["X", "Y"], {("X", "Y"): parse("a")}, {"Y": parse("ε")}
+)
+print(repr(str(system.coefficient("X", "Y"))))
+print(repr(str(system.coefficient("Y", "X"))))
+</pre><h5>Résultat</h5><pre class="out">'a'
+'∅'
+</pre></div><div class="member"><h4 id="SystemOfEquations-constant">constant<span class="sig">(variable) -&gt; Regex</span><span class="kind">méthode</span></h4><p>Renvoie le terme constant de l'équation de `variable`.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import SystemOfEquations, parse
+system = SystemOfEquations(
+    ["X", "Y"], {("X", "Y"): parse("a")}, {"Y": parse("ε")}
+)
+print(repr(str(system.constant("Y"))))
+print(repr(str(system.constant("X"))))
+</pre><h5>Résultat</h5><pre class="out">'ε'
+'∅'
+</pre></div><div class="member"><h4 id="SystemOfEquations-from-automaton">from_automaton<span class="sig">(automaton) -&gt; 'SystemOfEquations'</span><span class="kind">méthode de classe</span></h4><p>Construit le système associé à un automate (DFA ou NFA étendu).</p><p>La variable de l'état q désigne le langage des mots qui mènent de q à un état final. Chaque transition q --a--&gt; r ajoute le terme a·X_r à l'équation de q, et un état final ajoute le terme constant ε. Les variables sont les états eux-mêmes, dans un ordre stable.</p><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(|Q| log |Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+from automata_extensions.regex import SystemOfEquations
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(SystemOfEquations.from_automaton(dfa))
+</pre><h5>Résultat</h5><pre class="out">X_e = b X_e + a X_o + ε
+X_o = a X_e + b X_o
+</pre></div><div class="member"><h4 id="SystemOfEquations-solve">solve<span class="sig">(order: Iterable | None = None) -&gt; Dict</span><span class="kind">méthode</span></h4><p>Résout le système avec le lemme d'Arden.</p><p>Pour chaque variable X de la liste `order`, le lemme d'Arden donne X = A*·(reste de l'équation) ; on remplace ensuite X dans toutes les autres équations. À la fin, chaque équation ne contient plus que sa constante : c'est la solution (le plus petit langage solution).</p><h5>Paramètres</h5><pre class="doc">order : ordre d'élimination (chaque variable exactement une fois).
+    Il change la forme des expressions, pas leur langage.</pre><h5>Valeur renvoyée</h5><pre class="doc">dict
+    Dictionnaire {variable: expression}.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si `order` ne contient pas exactement les variables.</pre><h5>Complexité</h5><pre class="doc">O(n^3) opérations sur les expressions, où n est le nombre de variables.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import SystemOfEquations, parse
+system = SystemOfEquations(
+    ["X", "Y"],
+    {("X", "Y"): parse("a")},
+    {"Y": parse("ε")},
+)
+print(repr({name: str(expr) for name, expr in system.solve().items()}))
+</pre><h5>Résultat</h5><pre class="out">{'X': 'a', 'Y': 'ε'}
+</pre></div><div class="member"><h4 id="SystemOfEquations-str">__str__<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Écrit le système, une équation par ligne (X_q = a X_r + ... + ε).</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import SystemOfEquations, parse
+system = SystemOfEquations(
+    ["X", "Y"], {("X", "Y"): parse("a")}, {"Y": parse("ε")}
+)
+print(system)
+</pre><h5>Résultat</h5><pre class="out">X_X = a X_Y
+X_Y = ε
+</pre></div></div><h2 id="sec-9">9. Grammaires et arbres de dérivation</h2><p>Grammaires régulières linéaires à droite, conversion avec les automates et arbres de dérivation.</p><div class="entry"><h3 id="GrammaireMixin">GrammaireMixin<span class="kind">mixin</span></h3><p>Mixin regroupant le passage d'un automate vers une grammaire.</p><p>S'appuie sur `ConversionMixin`, `SimulationMixin` (suppression des ε-transitions) et sur le package `automata_extensions.grammar`. Ne fonctionne pas sur un GNFA.</p><div class="member"><h4 id="GrammaireMixin-to-grammar">to_grammar<span class="sig">()</span><span class="kind">méthode</span></h4><p>Convertit l'automate en grammaire régulière linéaire à droite (n° 55).</p><p>Chaque état devient un non-terminal. Chaque transition p --a--&gt; q devient la règle `P -&gt; a Q`, et chaque état final F donne `F -&gt; ε`. L'axiome est le non-terminal de l'état initial. Les ε-transitions d'un NFA sont d'abord supprimées. Les noms des états servent de noms de non-terminaux quand ils conviennent ; sinon les états sont renommés X0, X1, ...</p><h5>Valeur renvoyée</h5><pre class="doc">RegularGrammar qui engendre le langage de l'automate.</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(dfa.to_grammar())
+</pre><h5>Résultat</h5><pre class="out">e -&gt; ε | a o | b e
+o -&gt; a e | b o
+</pre></div></div><div class="entry"><h3 id="RegularGrammar">RegularGrammar<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>RegularGrammar(variables: FrozenSet[str], terminals: FrozenSet[str], rules: FrozenSet[Tuple[str, Tuple[str, ...]]], start: str)</code></p><p>Grammaire régulière linéaire à droite.</p><p>Les règles ont l'une de ces trois formes (A, B : non-terminaux ; a : terminal) : `A -&gt; ε`, `A -&gt; a` ou `A -&gt; a B`. Une règle est un couple (tête, corps), où le corps est un tuple de symboles (vide pour ε). La grammaire est immuable.</p><h5>Attributs</h5><pre class="doc">variables : ensemble des non-terminaux.
+terminals : ensemble des terminaux (l'alphabet).
+rules : ensemble de couples (tête, corps).
+start : l'axiome (un non-terminal).</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si l'axiome n'est pas un non-terminal, si un symbole est à la fois
+    terminal et non-terminal, si « ε » est utilisé comme symbole, ou si
+    une règle n'a pas l'une des trois formes.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+grammar = RegularGrammar.parse("S -&gt; a A | b S | ε\nA -&gt; a S")
+print(repr(grammar.accepts("baab")))
+print(repr(grammar.accepts("aba")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre><div class="member"><h4 id="RegularGrammar-parse">parse<span class="sig">(text: str) -&gt; 'RegularGrammar'</span><span class="kind">méthode de classe</span></h4><p>Lit une grammaire écrite en texte, une ligne par non-terminal.</p><p>Chaque ligne a la forme `S -&gt; a A | b S | ε` : les alternatives sont séparées par `|`, les symboles par des espaces, et `ε` désigne le mot vide. L'axiome est la tête de la première ligne. Un symbole est un non-terminal s'il est la tête d'une ligne, sinon c'est un terminal : chaque non-terminal doit donc avoir sa ligne.</p><h5>Exceptions</h5><pre class="doc">ValueError
+    Si le texte est vide, mal formé, ou si une règle n'a pas l'une des
+    formes ε, a ou a B.</pre><h5>Complexité</h5><pre class="doc">O(longueur du texte).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+grammar = RegularGrammar.parse("S -&gt; a S | ε")
+print(repr(sorted(grammar.terminals)))
+</pre><h5>Résultat</h5><pre class="out">['a']
+</pre></div><div class="member"><h4 id="RegularGrammar-rules-of">rules_of<span class="sig">(variable: str) -&gt; Tuple[Tuple[str, ...], ...]</span><span class="kind">méthode</span></h4><p>Renvoie les corps des règles de `variable`, dans un ordre stable.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+print(repr(RegularGrammar.parse("S -&gt; a S | ε").rules_of("S")))
+</pre><h5>Résultat</h5><pre class="out">((), ('a', 'S'))
+</pre></div><div class="member"><h4 id="RegularGrammar-str">__str__<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Écrit la grammaire en texte (l'axiome en premier).</p><p>Les non-terminaux sans règle ne sont pas écrits.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+print(RegularGrammar.parse("S -&gt; a S | ε"))
+</pre><h5>Résultat</h5><pre class="out">S -&gt; ε | a S
+</pre></div><div class="member"><h4 id="RegularGrammar-derivation-tree">derivation_tree<span class="sig">(word) -&gt; ParseTree | None</span><span class="kind">méthode</span></h4><p>Construit un arbre de dérivation du mot, ou None s'il n'en a pas.</p><p>On cherche, en partant de l'axiome, une règle dont le terminal est la prochaine lettre du mot, avec retour en arrière et mémorisation des essais déjà faits. Si la grammaire est ambiguë, on renvoie le premier arbre trouvé dans l'ordre de `rules_of`. Un symbole inconnu donne None.</p><h5>Paramètres</h5><pre class="doc">word : le mot (une chaîne, ou un tuple de symboles).</pre><h5>Complexité</h5><pre class="doc">O(|w| · |règles|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+grammar = RegularGrammar.parse("S -&gt; a S | ε")
+print(repr(grammar.derivation_tree("aa").word()))
+print(repr(grammar.derivation_tree("b") is None))
+</pre><h5>Résultat</h5><pre class="out">'aa'
+True
+</pre></div><div class="member"><h4 id="RegularGrammar-derivation">derivation<span class="sig">(word) -&gt; Tuple[str, ...] | None</span><span class="kind">méthode</span></h4><p>Renvoie la suite des formes intermédiaires de la dérivation du mot.</p><p>Comme chaque forme contient un seul non-terminal (à droite), la dérivation gauche et la dérivation droite sont les mêmes. Les symboles d'une forme sont séparés par des espaces. Renvoie None si le mot n'est pas engendré.</p><h5>Complexité</h5><pre class="doc">O(|w| · |règles|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+print(repr(RegularGrammar.parse("S -&gt; a S | ε").derivation("aa")))
+</pre><h5>Résultat</h5><pre class="out">('S', 'a S', 'a a S', 'a a')
+</pre></div><div class="member"><h4 id="RegularGrammar-accepts">accepts<span class="sig">(word) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si la grammaire engendre le mot.</p><h5>Complexité</h5><pre class="doc">O(|w| · |règles|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+print(repr(RegularGrammar.parse("S -&gt; a S | ε").accepts("aaa")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="RegularGrammar-to-nfa">to_nfa<span class="sig">()</span><span class="kind">méthode</span></h4><p>Convertit la grammaire en NFA (n° 55).</p><p>Chaque non-terminal devient un état. La règle `A -&gt; a B` devient la transition A --a--&gt; B ; la règle `A -&gt; a` devient une transition vers un état final supplémentaire (nommé « F », ou « F_1 », ... si le nom est déjà pris) ; la règle `A -&gt; ε` rend l'état A final. L'état initial est l'axiome.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedNFA qui reconnaît le langage engendré.</pre><h5>Complexité</h5><pre class="doc">O(|règles|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+nfa = RegularGrammar.parse("S -&gt; a S | ε").to_nfa()
+print(repr(nfa.accepts_input("aaa")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="RegularGrammar-to-dfa">to_dfa<span class="sig">()</span><span class="kind">méthode</span></h4><p>Convertit la grammaire en DFA complet (via le NFA).</p><h5>Complexité</h5><pre class="doc">O(2^|variables|) dans le pire cas.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+dfa = RegularGrammar.parse("S -&gt; a S | ε").to_dfa()
+print(repr(dfa.accepts_input("aa")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div></div><div class="entry"><h3 id="ParseTree">ParseTree<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>ParseTree(label: str, children: Tuple[ForwardRef('ParseTree'), ...] = ())</code></p><p>Arbre de dérivation : un nœud porte une étiquette et des fils.</p><p>Les nœuds internes sont des non-terminaux ; les feuilles sont des terminaux, ou « ε » pour le mot vide. L'arbre est immuable.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+grammar = RegularGrammar.parse("S -&gt; a S | ε")
+tree = grammar.derivation_tree("aa")
+print(repr(tree.word()))
+print(repr(tree.depth()))
+</pre><h5>Résultat</h5><pre class="out">'aa'
+3
+</pre><div class="member"><h4 id="ParseTree-is-leaf">is_leaf<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le nœud est une feuille (il n'a pas de fils).</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+tree = RegularGrammar.parse("S -&gt; a S | ε").derivation_tree("aa")
+print(repr(tree.is_leaf()))
+print(repr(tree.children[0].is_leaf()))
+</pre><h5>Résultat</h5><pre class="out">False
+True
+</pre></div><div class="member"><h4 id="ParseTree-word">word<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Renvoie le mot lu sur les feuilles, de gauche à droite.</p><h5>Complexité</h5><pre class="doc">O(taille de l'arbre).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+tree = RegularGrammar.parse("S -&gt; a S | ε").derivation_tree("aa")
+print(repr(tree.word()))
+</pre><h5>Résultat</h5><pre class="out">'aa'
+</pre></div><div class="member"><h4 id="ParseTree-depth">depth<span class="sig">() -&gt; int</span><span class="kind">méthode</span></h4><p>Renvoie la profondeur : le nombre d'arêtes du plus long chemin.</p><h5>Complexité</h5><pre class="doc">O(taille de l'arbre).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+tree = RegularGrammar.parse("S -&gt; a S | ε").derivation_tree("aa")
+print(repr(tree.depth()))
+</pre><h5>Résultat</h5><pre class="out">3
+</pre></div><div class="member"><h4 id="ParseTree-size">size<span class="sig">() -&gt; int</span><span class="kind">méthode</span></h4><p>Renvoie le nombre de nœuds de l'arbre.</p><h5>Complexité</h5><pre class="doc">O(taille de l'arbre).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+tree = RegularGrammar.parse("S -&gt; a S | ε").derivation_tree("aa")
+print(repr(tree.size()))
+</pre><h5>Résultat</h5><pre class="out">6
+</pre></div><div class="member"><h4 id="ParseTree-to-text">to_text<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Dessine l'arbre en texte, un nœud par ligne, avec une indentation.</p><h5>Complexité</h5><pre class="doc">O(taille de l'arbre).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+tree = RegularGrammar.parse("S -&gt; a S | ε").derivation_tree("a")
+print(tree.to_text())
+</pre><h5>Résultat</h5><pre class="out">S
+  a
+  S
+    ε
+
+</pre></div><div class="member"><h4 id="ParseTree-to-dot">to_dot<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Produit la description Graphviz (DOT) de l'arbre.</p><p>Les nœuds sont numérotés dans l'ordre du parcours préfixe. On peut dessiner le texte obtenu avec la commande `dot -Tsvg` de Graphviz.</p><h5>Complexité</h5><pre class="doc">O(taille de l'arbre).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.grammar import RegularGrammar
+tree = RegularGrammar.parse("S -&gt; a S | ε").derivation_tree("a")
+print(repr(tree.to_dot().splitlines()[0]))
+</pre><h5>Résultat</h5><pre class="out">'digraph tree {'
+</pre></div></div><h2 id="sec-10">10. Classes de Myhill-Nerode et automate résiduel</h2><p>Quotients à gauche d'un langage et automate des quotients.</p><div class="entry"><h3 id="ResidualMixin">ResidualMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les classes de Myhill-Nerode et l'automate résiduel.</p><p>S'appuie sur `MinimisationMixin` : les classes de Myhill-Nerode du langage sont en bijection avec les états du DFA minimal complet. Fonctionne pour les DFA et les NFA, pas pour les GNFA.</p><div class="member"><h4 id="ResidualMixin-nerode-classes">nerode_classes<span class="sig">() -&gt; tuple</span><span class="kind">méthode</span></h4><p>Calcule les classes de Myhill-Nerode du langage (n° 59).</p><p>Chaque classe correspond à un quotient à gauche u⁻¹L distinct. Leur nombre est fini pour un langage régulier : c'est le nombre d'états du DFA minimal. Chaque classe est donnée par son plus petit mot.</p><h5>Valeur renvoyée</h5><pre class="doc">tuple
+    Tuple de `NerodeClass`, triées par représentant (le plus court
+    d'abord, puis par ordre alphabétique).</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">Celle de la minimisation.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr([(c.representative, c.is_final) for c in dfa.nerode_classes()]))
+</pre><h5>Résultat</h5><pre class="out">[('', True), ('a', False)]
+</pre></div><div class="member"><h4 id="ResidualMixin-nerode-index">nerode_index<span class="sig">() -&gt; int</span><span class="kind">méthode</span></h4><p>Renvoie le nombre de classes de Myhill-Nerode (l'indice du langage).</p><h5>Complexité</h5><pre class="doc">Celle de la minimisation.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+print(repr(parse("(a|b)*abb").to_nfa().nerode_index()))
+</pre><h5>Résultat</h5><pre class="out">4
+</pre></div><div class="member"><h4 id="ResidualMixin-nerode-class-of">nerode_class_of<span class="sig">(word) -&gt; NerodeClass</span><span class="kind">méthode</span></h4><p>Renvoie la classe de Myhill-Nerode d'un mot.</p><h5>Exceptions</h5><pre class="doc">ValueError
+    Si le mot contient un symbole inconnu.</pre><h5>Complexité</h5><pre class="doc">Celle de la minimisation, plus O(|w|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr(dfa.nerode_class_of("bab").representative))
+</pre><h5>Résultat</h5><pre class="out">'a'
+</pre></div><div class="member"><h4 id="ResidualMixin-nerode-equivalent">nerode_equivalent<span class="sig">(first, second) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si deux mots sont équivalents pour Myhill-Nerode.</p><p>Ils le sont quand u⁻¹L = v⁻¹L, c'est-à-dire quand ils sont dans la même classe.</p><h5>Complexité</h5><pre class="doc">Celle de la minimisation, plus O(|u| + |v|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr(dfa.nerode_equivalent("aa", "b")))
+print(repr(dfa.nerode_equivalent("", "a")))
+</pre><h5>Résultat</h5><pre class="out">True
+False
+</pre></div><div class="member"><h4 id="ResidualMixin-residual-automaton">residual_automaton<span class="sig">()</span><span class="kind">méthode</span></h4><p>Construit l'automate des quotients à gauche (n° 60).</p><p>Ses états sont les quotients u⁻¹L, nommés par le plus petit mot u qui y mène (« ε » pour le mot vide). La transition de u⁻¹L par la lettre a mène à (ua)⁻¹L. L'état initial est L lui-même, et les états finaux sont les quotients qui contiennent le mot vide. C'est le DFA minimal complet : un quotient vide (∅) apparaît comme état puits si certains mots ne peuvent être préfixes d'aucun mot du langage.</p><h5>Valeur renvoyée</h5><pre class="doc">ExtendedDFA minimal et complet dont les états sont des mots.</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">Celle de la minimisation.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+nfa = parse("ab").to_nfa(alphabet={"a", "b"})
+print(repr(sorted(nfa.residual_automaton().states)))
+</pre><h5>Résultat</h5><pre class="out">['a', 'ab', 'b', 'ε']
+</pre></div></div><div class="entry"><h3 id="NerodeClass">NerodeClass<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>NerodeClass(representative: str, is_final: bool)</code></p><p>Classe de l'équivalence de Myhill-Nerode d'un langage.</p><p>Deux mots u et v sont équivalents quand ils ont le même quotient à gauche : u⁻¹L = v⁻¹L. Autrement dit, u·w et v·w sont dans L pour les mêmes mots w.</p><h5>Attributs</h5><pre class="doc">representative : le plus petit mot de la classe (le plus court, puis par
+    ordre alphabétique) ; "" pour le mot vide.
+is_final : True si les mots de la classe appartiennent au langage.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa.mixins.residuels import NerodeClass
+print(repr(NerodeClass("ab", True).representative))
+print(repr(NerodeClass("ab", True).is_final))
+</pre><h5>Résultat</h5><pre class="out">'ab'
+True
+</pre></div><h2 id="sec-11">11. Morphismes et monoïde syntaxique</h2><p>Morphismes d'automates, automate quotient et monoïde syntaxique.</p><div class="entry"><h3 id="AlgebreMixin">AlgebreMixin<span class="kind">mixin</span></h3><p>Mixin regroupant les morphismes d'automates et le monoïde syntaxique.</p><p>S'appuie sur `ConversionMixin` (reconstruction, arêtes), `RelationsMixin` (complétion), `MinimisationMixin` (DFA minimal) et sur le package `automata_extensions.algebra`. Ne fonctionne pas sur un GNFA.</p><div class="member"><h4 id="AlgebreMixin-is-morphism">is_morphism<span class="sig">(mapping, other) -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si `mapping` est un morphisme d'automates de self vers other.</p><p>Une application des états de self vers ceux de other est un morphisme si elle envoie l'état initial sur l'état initial, un état sur un état final exactement quand il est final, et chaque transition p --a--&gt; q sur une transition mapping[p] --a--&gt; mapping[q] de other. Les deux automates doivent avoir le même alphabet. Un morphisme envoie les mots acceptés par self sur des mots acceptés par other : L(self) ⊆ L(other).</p><h5>Paramètres</h5><pre class="doc">mapping : dictionnaire {état de self: état de other}, défini sur tous
+    les états de self.
+other : automate étendu (DFA ou NFA).</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Si `other` n'est pas un automate étendu, ou pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+redundant = ExtendedDFA(
+    states={"e1", "e2", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e1": {"a": "o", "b": "e2"},
+        "e2": {"a": "o", "b": "e1"},
+        "o": {"a": "e1", "b": "o"},
+    },
+    initial_state="e1",
+    final_states={"e1", "e2"},
+)
+minimal = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr(redundant.is_morphism({"e1": "e", "e2": "e", "o": "o"}, minimal)))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="AlgebreMixin-find-morphism">find_morphism<span class="sig">(other) -&gt; Dict | None</span><span class="kind">méthode</span></h4><p>Cherche le morphisme d'un DFA vers un autre DFA (n° 61).</p><p>Le morphisme, s'il existe, est unique : on le construit en parcourant en parallèle les deux automates depuis les états initiaux. Tous les états de self doivent être accessibles (sinon le résultat est None : utiliser `trim()` avant).</p><h5>Valeur renvoyée</h5><pre class="doc">dict ou None
+    L'application {état de self: état de other}, ou None s'il n'y a
+    pas de morphisme.</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Si l'un des deux automates n'est pas un DFA étendu.</pre><h5>Complexité</h5><pre class="doc">O(|Q| · |Σ|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+redundant = ExtendedDFA(
+    states={"e1", "e2", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e1": {"a": "o", "b": "e2"},
+        "e2": {"a": "o", "b": "e1"},
+        "o": {"a": "e1", "b": "o"},
+    },
+    initial_state="e1",
+    final_states={"e1", "e2"},
+)
+minimal = redundant.minimize()
+print(repr(redundant.find_morphism(minimal)["e2"]))
+</pre><h5>Résultat</h5><pre class="out">'q0'
+</pre></div><div class="member"><h4 id="AlgebreMixin-quotient-automaton">quotient_automaton<span class="sig">(partition)</span><span class="kind">méthode</span></h4><p>Fusionne les états de chaque bloc d'une partition (n° 61).</p><p>Les états du nouvel automate sont les blocs (des frozensets d'états), et l'application qui envoie chaque état sur son bloc est un morphisme. Chaque bloc doit contenir des états tous finaux ou tous non finaux ; pour un DFA, la partition doit aussi être compatible avec les transitions (les états d'un même bloc mènent, par une même lettre, vers un même bloc). Pour un NFA, le langage peut grandir : L(self) ⊆ L(quotient).</p><h5>Paramètres</h5><pre class="doc">partition : ensemble de blocs qui recouvre exactement les états sans
+    chevauchement (par exemple le résultat de `equivalence_classes()`).</pre><h5>Valeur renvoyée</h5><pre class="doc">tuple
+    Le couple (automate quotient, projection), où la projection est le
+    dictionnaire {état: bloc}.</pre><h5>Exceptions</h5><pre class="doc">ValueError
+    Si la partition est mal formée ou incompatible.
+TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(|Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+redundant = ExtendedDFA(
+    states={"e1", "e2", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e1": {"a": "o", "b": "e2"},
+        "e2": {"a": "o", "b": "e1"},
+        "o": {"a": "e1", "b": "o"},
+    },
+    initial_state="e1",
+    final_states={"e1", "e2"},
+)
+quotient, projection = redundant.quotient_automaton(
+    [{"e1", "e2"}, {"o"}]
+)
+print(repr(len(quotient.states)))
+</pre><h5>Résultat</h5><pre class="out">2
+</pre></div><div class="member"><h4 id="AlgebreMixin-transition-monoid">transition_monoid<span class="sig">()</span><span class="kind">méthode</span></h4><p>Calcule le monoïde des transformations du DFA complet.</p><p>Chaque mot w induit une transformation des états : l'état p est envoyé sur l'état atteint en lisant w depuis p. L'ensemble de ces transformations, avec la composition, est le monoïde de transition de l'automate (un NFA est d'abord déterminisé, un DFA partiel complété).</p><h5>Valeur renvoyée</h5><pre class="doc">SyntacticMonoid
+    Le monoïde, avec sa table de multiplication.</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">O(n^2 · |Q|), où n est la taille du monoïde.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(repr(len(dfa.transition_monoid())))
+</pre><h5>Résultat</h5><pre class="out">2
+</pre></div><div class="member"><h4 id="AlgebreMixin-syntactic-monoid">syntactic_monoid<span class="sig">()</span><span class="kind">méthode</span></h4><p>Calcule le monoïde syntaxique du langage (n° 62).</p><p>C'est le monoïde de transition du DFA minimal : deux mots sont dans le même élément s'ils s'insèrent de la même façon dans tout contexte (x·u·y ∈ L si et seulement si x·v·y ∈ L).</p><h5>Valeur renvoyée</h5><pre class="doc">SyntacticMonoid
+    Le monoïde, avec sa table de multiplication et les éléments qui
+    contiennent les mots du langage.</pre><h5>Exceptions</h5><pre class="doc">TypeError
+    Pour un GNFA.</pre><h5>Complexité</h5><pre class="doc">Celle de la minimisation, plus O(n^2 · |Q|) pour le monoïde.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+monoid = parse("ab").to_nfa(alphabet={"a", "b"}).syntactic_monoid()
+print(repr(len(monoid)))
+</pre><h5>Résultat</h5><pre class="out">5
+</pre></div></div><div class="entry"><h3 id="SyntacticMonoid">SyntacticMonoid<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>SyntacticMonoid(elements: Tuple[MonoidElement, ...], table: Tuple[Tuple[int, ...], ...], accepting: FrozenSet[int], generators: Tuple[Tuple[str, int], ...])</code></p><p>Monoïde des transformations induites par les mots sur un DFA complet.</p><p>Pour le DFA minimal d'un langage, c'est le monoïde syntaxique du langage. Chaque élément est une classe de mots ; le produit de deux éléments est la classe du mot obtenu en concaténant deux mots représentants. L'élément d'indice 0 est toujours l'élément neutre (la classe du mot vide).</p><h5>Attributs</h5><pre class="doc">elements : les éléments, dans l'ordre de découverte (mots courts d'abord).
+table : table de multiplication, `table[i][j]` est l'indice du produit
+    de l'élément i par l'élément j.
+accepting : indices des éléments dont les mots appartiennent au langage.
+generators : couples (symbole, indice de l'élément du symbole).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+monoid = dfa.syntactic_monoid()
+print(repr(len(monoid)))
+print(repr(monoid.table))
+</pre><h5>Résultat</h5><pre class="out">2
+((0, 1), (1, 0))
+</pre><div class="member"><h4 id="SyntacticMonoid-len">__len__<span class="sig">() -&gt; int</span><span class="kind">méthode</span></h4><p>Renvoie le nombre d'éléments du monoïde.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+monoid = parse("(ab)*").to_nfa(alphabet={"a", "b"}).syntactic_monoid()
+print(repr(len(monoid)))
+</pre><h5>Résultat</h5><pre class="out">6
+</pre></div><div class="member"><h4 id="SyntacticMonoid-multiply">multiply<span class="sig">(first: int, second: int) -&gt; int</span><span class="kind">méthode</span></h4><p>Renvoie l'indice du produit des éléments `first` et `second`.</p><h5>Complexité</h5><pre class="doc">O(1).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+monoid = parse("(ab)*").to_nfa(alphabet={"a", "b"}).syntactic_monoid()
+print(repr(monoid.multiply(0, 1) == 1))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="SyntacticMonoid-index-of">index_of<span class="sig">(word) -&gt; int</span><span class="kind">méthode</span></h4><p>Renvoie l'indice de l'élément qui contient le mot.</p><h5>Exceptions</h5><pre class="doc">ValueError
+    Si le mot contient un symbole inconnu.</pre><h5>Complexité</h5><pre class="doc">O(|w|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+monoid = parse("(ab)*").to_nfa(alphabet={"a", "b"}).syntactic_monoid()
+print(repr(monoid.index_of("abab") == monoid.index_of("ab")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="SyntacticMonoid-is-commutative">is_commutative<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le produit est commutatif (x·y = y·x pour tous x et y).</p><h5>Complexité</h5><pre class="doc">O(n^2), où n est le nombre d'éléments.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+monoid = parse("(ab)*").to_nfa(alphabet={"a", "b"}).syntactic_monoid()
+print(repr(monoid.is_commutative()))
+</pre><h5>Résultat</h5><pre class="out">False
+</pre></div><div class="member"><h4 id="SyntacticMonoid-idempotents">idempotents<span class="sig">() -&gt; Tuple[int, ...]</span><span class="kind">méthode</span></h4><p>Renvoie les indices des éléments idempotents (x·x = x).</p><h5>Complexité</h5><pre class="doc">O(n).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+monoid = parse("(ab)*").to_nfa(alphabet={"a", "b"}).syntactic_monoid()
+print(repr(len(monoid.idempotents())))
+</pre><h5>Résultat</h5><pre class="out">4
+</pre></div><div class="member"><h4 id="SyntacticMonoid-is-aperiodic">is_aperiodic<span class="sig">() -&gt; bool</span><span class="kind">méthode</span></h4><p>Teste si le monoïde est apériodique.</p><p>Il l'est si, pour chaque élément x, la suite des puissances x, x², x³, ... finit par devenir constante (x^n = x^(n+1) à partir d'un rang). D'après le théorème de Schützenberger, le langage est alors sans étoile.</p><h5>Complexité</h5><pre class="doc">O(n^2), où n est le nombre d'éléments.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+monoid = parse("(ab)*").to_nfa(alphabet={"a", "b"}).syntactic_monoid()
+print(repr(monoid.is_aperiodic()))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="SyntacticMonoid-to-text">to_text<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Écrit la table de multiplication, avec les mots représentants.</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"e", "o"},
+    input_symbols={"a", "b"},
+    transitions={
+        "e": {"a": "o", "b": "e"},
+        "o": {"a": "e", "b": "o"},
+    },
+    initial_state="e",
+    final_states={"e"},
+)
+print(dfa.syntactic_monoid().to_text())
+</pre><h5>Résultat</h5><pre class="out">  | ε a
+ε | ε a
+a | a ε
+
+</pre></div></div><div class="entry"><h3 id="MonoidElement">MonoidElement<span class="kind">classe</span></h3><p class="ctor">Constructeur : <code>MonoidElement(word: str, transformation: Tuple[int, ...])</code></p><p>Un élément du monoïde : une classe de mots qui agissent de la même façon.</p><h5>Attributs</h5><pre class="doc">word : le plus petit mot de la classe (le plus court, puis par ordre
+    alphabétique) ; "" pour le mot vide.
+transformation : transformation des états du DFA : la case i contient
+    l'indice de l'état atteint en lisant le mot depuis l'état d'indice i.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.regex import parse
+monoid = parse("(ab)*").to_nfa(alphabet={"a", "b"}).syntactic_monoid()
+element = monoid.elements[1]
+print(repr(element.word))
+print(repr(element.transformation))
+</pre><h5>Résultat</h5><pre class="out">'a'
+(1, 2, 2)
+</pre></div><h2 id="sec-12">12. Visualisation</h2><p>Export DOT, SVG, PNG, PDF, TikZ et LaTeX (Graphviz est nécessaire pour SVG, PNG et PDF).</p><div class="entry"><h3 id="VisualisationMixin">VisualisationMixin<span class="kind">mixin</span></h3><p>Mixin regroupant l'export et l'affichage des automates.</p><p>Le moteur de dessin est Graphviz : `dot()` produit la description de l'automate, et `svg()`, `png()` et `pdf()` appellent la commande `dot` de Graphviz (elle doit être installée et accessible dans le PATH). `tikz()` et `latex()` produisent du code LaTeX directement, sans Graphviz. Les méthodes fonctionnent pour les DFA, les NFA et les GNFA.</p><p>Exemple commun aux méthodes de cette classe:</p><p>Ce DFA reconnaît les mots qui finissent par « a ».</p><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1", "b": "q0"},
+        "q1": {"a": "q1", "b": "q0"},
+    },
+    initial_state="q0",
+    final_states={"q1"},
+)
+</pre><div class="member"><h4 id="VisualisationMixin-dot">dot<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Produit la description Graphviz (langage DOT) de l'automate.</p><p>L'état initial est désigné par une flèche entrante, les états finaux sont dessinés en double cercle, et les transitions qui relient les deux mêmes états sont fusionnées (étiquette « a,b »). L'ordre des états est stable : deux appels donnent le même texte.</p><h5>Valeur renvoyée</h5><pre class="doc">str
+    Le texte DOT, prêt à être donné à Graphviz.</pre><h5>Complexité</h5><pre class="doc">O(|Q| log |Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1", "b": "q0"},
+        "q1": {"a": "q1", "b": "q0"},
+    },
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr(dfa.dot().splitlines()[0]))
+</pre><h5>Résultat</h5><pre class="out">'digraph automaton {'
+</pre></div><div class="member"><h4 id="VisualisationMixin-svg">svg<span class="sig">(path: str | pathlib.Path | None = None) -&gt; str</span><span class="kind">méthode</span></h4><p>Dessine l'automate au format SVG, avec Graphviz.</p><h5>Paramètres</h5><pre class="doc">path : fichier dans lequel écrire le dessin (facultatif).</pre><h5>Valeur renvoyée</h5><pre class="doc">str
+    Le texte du fichier SVG.</pre><h5>Exceptions</h5><pre class="doc">RuntimeError
+    Si Graphviz est introuvable ou échoue.</pre><h5>Complexité</h5><pre class="doc">Celle de Graphviz (le calcul du dessin domine).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1", "b": "q0"},
+        "q1": {"a": "q1", "b": "q0"},
+    },
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr("&lt;svg" in dfa.svg()))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="VisualisationMixin-png">png<span class="sig">(path: str | pathlib.Path | None = None) -&gt; bytes</span><span class="kind">méthode</span></h4><p>Dessine l'automate au format PNG, avec Graphviz.</p><h5>Paramètres</h5><pre class="doc">path : fichier dans lequel écrire l'image (facultatif).</pre><h5>Valeur renvoyée</h5><pre class="doc">bytes
+    Le contenu du fichier PNG.</pre><h5>Exceptions</h5><pre class="doc">RuntimeError
+    Si Graphviz est introuvable ou échoue.</pre><h5>Complexité</h5><pre class="doc">Celle de Graphviz.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1", "b": "q0"},
+        "q1": {"a": "q1", "b": "q0"},
+    },
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr(dfa.png()[:4]))
+</pre><h5>Résultat</h5><pre class="out">b'\x89PNG'
+</pre></div><div class="member"><h4 id="VisualisationMixin-pdf">pdf<span class="sig">(path: str | pathlib.Path | None = None) -&gt; bytes</span><span class="kind">méthode</span></h4><p>Dessine l'automate au format PDF, avec Graphviz.</p><h5>Paramètres</h5><pre class="doc">path : fichier dans lequel écrire le PDF (facultatif).</pre><h5>Valeur renvoyée</h5><pre class="doc">bytes
+    Le contenu du fichier PDF.</pre><h5>Exceptions</h5><pre class="doc">RuntimeError
+    Si Graphviz est introuvable ou échoue.</pre><h5>Complexité</h5><pre class="doc">Celle de Graphviz.</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1", "b": "q0"},
+        "q1": {"a": "q1", "b": "q0"},
+    },
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr(dfa.pdf()[:4]))
+</pre><h5>Résultat</h5><pre class="out">b'%PDF'
+</pre></div><div class="member"><h4 id="VisualisationMixin-tikz">tikz<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Produit le code TikZ (LaTeX) de l'automate.</p><p>Les états sont placés sur un cercle. Le code obtenu s'insère dans un document qui charge `\usetikzlibrary{automata}` ; `latex()` produit directement un document complet. Les caractères spéciaux de LaTeX sont protégés, et ε s'écrit `$\varepsilon$`.</p><h5>Valeur renvoyée</h5><pre class="doc">str
+    Un environnement `tikzpicture`.</pre><h5>Complexité</h5><pre class="doc">O(|Q| log |Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1", "b": "q0"},
+        "q1": {"a": "q1", "b": "q0"},
+    },
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr("accepting" in dfa.tikz()))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div><div class="member"><h4 id="VisualisationMixin-latex">latex<span class="sig">() -&gt; str</span><span class="kind">méthode</span></h4><p>Produit un document LaTeX complet qui dessine l'automate.</p><p>Le document utilise la classe `standalone` : on le compile avec pdflatex et on obtient un PDF qui ne contient que le dessin.</p><h5>Complexité</h5><pre class="doc">O(|Q| log |Q| + |E|).</pre><h5>Exemple (copier-coller-exécuter)</h5><pre class="code">from automata_extensions.fa import ExtendedDFA
+dfa = ExtendedDFA(
+    states={"q0", "q1"},
+    input_symbols={"a", "b"},
+    transitions={
+        "q0": {"a": "q1", "b": "q0"},
+        "q1": {"a": "q1", "b": "q0"},
+    },
+    initial_state="q0",
+    final_states={"q1"},
+)
+print(repr(dfa.latex().startswith("\\documentclass")))
+</pre><h5>Résultat</h5><pre class="out">True
+</pre></div></div><h2>Correspondance avec les algorithmes du sujet</h2><table><tr><th>N°</th><th>Méthode</th><th>N°</th><th>Méthode</th></tr><tr><td>1</td><td><code>dfs_iterative, dfs_recursive</code></td><td>32</td><td><code>minimize</code></td></tr><tr><td>2</td><td><code>bfs</code></td><td>33</td><td><code>is_deterministic</code></td></tr><tr><td>3</td><td><code>accessible_states</code></td><td>34</td><td><code>epsilon_closure</code></td></tr><tr><td>4</td><td><code>is_accessible</code></td><td>35</td><td><code>determinize</code></td></tr><tr><td>5</td><td><code>coaccessible_states</code></td><td>36</td><td><code>reverse</code></td></tr><tr><td>6</td><td><code>is_coaccessible</code></td><td>37</td><td><code>remove_epsilon</code></td></tr><tr><td>7</td><td><code>useful_states</code></td><td>38</td><td><code>is_universal</code></td></tr><tr><td>8</td><td><code>trim</code></td><td>39</td><td><code>eliminate_states</code></td></tr><tr><td>9</td><td><code>is_trim</code></td><td>40</td><td><code>dot</code></td></tr><tr><td>10</td><td><code>strongly_connected_components</code></td><td>41</td><td><code>svg, png, pdf, tikz, latex</code></td></tr><tr><td>11</td><td><code>has_cycle</code></td><td>42</td><td><code>language_union</code></td></tr><tr><td>12</td><td><code>has_cycle_from</code></td><td>43</td><td><code>language_intersection</code></td></tr><tr><td>13</td><td><code>is_empty</code></td><td>44</td><td><code>language_difference</code></td></tr><tr><td>14</td><td><code>is_finite</code></td><td>45</td><td><code>concatenation</code></td></tr><tr><td>15</td><td><code>accepts</code></td><td>46</td><td><code>star</code></td></tr><tr><td>16</td><td><code>trace</code></td><td>47</td><td><code>quotient_left</code></td></tr><tr><td>17</td><td><code>reachable_from</code></td><td>48</td><td><code>quotient_right</code></td></tr><tr><td>18</td><td><code>predecessors</code></td><td>49</td><td><code>Regex.derivative, Regex.matches</code></td></tr><tr><td>19</td><td><code>induced_subautomaton</code></td><td>50</td><td><code>brzozowski_minimize</code></td></tr><tr><td>20</td><td><code>is_complete</code></td><td>51</td><td><code>Regex.to_nfa</code></td></tr><tr><td>21</td><td><code>complete</code></td><td>52</td><td><code>to_nfa, to_dfa</code></td></tr><tr><td>22</td><td><code>complement</code></td><td>53</td><td><code>to_regex</code></td></tr><tr><td>23</td><td><code>product</code></td><td>54</td><td><code>to_regex_arden</code></td></tr><tr><td>24</td><td><code>language_subset</code></td><td>55</td><td><code>to_grammar, RegularGrammar.to_nfa</code></td></tr><tr><td>25</td><td><code>language_equals</code></td><td>56</td><td><code>derivation_tree, derivation</code></td></tr><tr><td>26</td><td><code>is_isomorphic</code></td><td>57</td><td><code>arden</code></td></tr><tr><td>27</td><td><code>is_prefix_closed</code></td><td>58</td><td><code>SystemOfEquations</code></td></tr><tr><td>28</td><td><code>largest_prefix_closed_sublanguage</code></td><td>59</td><td><code>nerode_classes, nerode_class_of</code></td></tr><tr><td>29</td><td><code>distinguishable_pairs</code></td><td>60</td><td><code>residual_automaton</code></td></tr><tr><td>30</td><td><code>equivalence_classes</code></td><td>61</td><td><code>is_morphism, find_morphism, quotient_automaton</code></td></tr><tr><td>31</td><td><code>is_minimal</code></td><td>62</td><td><code>syntactic_monoid, transition_monoid</code></td></tr></table></body></html>
